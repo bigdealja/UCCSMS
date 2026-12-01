@@ -25,6 +25,11 @@ import PayrollPage from './pages/PayrollPage'
 import GradingPage from './pages/GradingPage'
 import GradebookPage from './pages/GradebookPage'
 import GradeGovernancePage from './pages/GradeGovernancePage'
+import AttendancePage from './pages/AttendancePage'
+import TimetablePage from './pages/TimetablePage'
+import NoticesPage from './pages/NoticesPage'
+import TeachersPage from './pages/TeachersPage'
+import GuardiansPage from './pages/GuardiansPage'
 import './index.css'
 
 function Shell() {
@@ -55,6 +60,8 @@ function Shell() {
           <a className="muted" title="Coming soon">Registration</a>
           <NavLink to="/grading">Grade Schemes</NavLink>
           <NavLink to="/grade-governance">Grade Governance</NavLink>
+          <NavLink to="/timetable">Timetable</NavLink>
+          <NavLink to="/attendance">Attendance</NavLink>
           <div className="nav-section">Examinations</div>
           <NavLink to="/exams">Examinations</NavLink>
           <NavLink to="/exam-scheduling">Exam Scheduling</NavLink>
@@ -68,6 +75,10 @@ function Shell() {
           <NavLink to="/cases">Cases</NavLink>
           <NavLink to="/finance">Finance</NavLink>
           <NavLink to="/payroll">Exam-Work Pay</NavLink>
+          <div className="nav-section">People &amp; Comms</div>
+          <NavLink to="/teachers">Teachers &amp; Staff</NavLink>
+          <NavLink to="/guardians">Parents &amp; Guardians</NavLink>
+          <NavLink to="/notices">Notices</NavLink>
           <div className="nav-section">System</div>
           <NavLink to="/assistant">Assistant</NavLink>
           <NavLink to="/access">Access &amp; Roles</NavLink>
@@ -107,6 +118,11 @@ function Shell() {
           <Route path="/student-services" element={<StudentServicesPage />} />
           <Route path="/finance" element={<FinancePage />} />
           <Route path="/payroll" element={<PayrollPage />} />
+          <Route path="/timetable" element={<TimetablePage />} />
+          <Route path="/attendance" element={<AttendancePage />} />
+          <Route path="/teachers" element={<TeachersPage />} />
+          <Route path="/guardians" element={<GuardiansPage />} />
+          <Route path="/notices" element={<NoticesPage />} />
         </Routes>
       </main>
       <footer className="footer">UCC Student Management System — unified admissions, academics, examinations &amp; finance</footer>

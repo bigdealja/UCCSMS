@@ -8,5 +8,7 @@ public class StaffFaculty : BaseEntity
     public string FirstName { get; set; } = default!;
     public string LastName { get; set; } = default!;
     public string? Email { get; set; }
+    public string? Department { get; set; }
+    public string? Title { get; set; }   // e.g. Lecturer, Professor, Teacher
     public bool IsActive { get; set; } = true;
 }

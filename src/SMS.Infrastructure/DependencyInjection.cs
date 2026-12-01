@@ -28,6 +28,7 @@ using SMS.Infrastructure.Scripts;
 using SMS.Infrastructure.AssessmentOps;
 using SMS.Infrastructure.Advisement;
 using SMS.Infrastructure.StudentServices;
+using SMS.Infrastructure.SchoolOps;
 using SMS.Application.Hr;
 using SMS.Infrastructure.Hr;
 using SMS.Application.Ai;
@@ -115,6 +116,11 @@ public static class DependencyInjection
         services.AddScoped<AssessmentOpsService>();
         services.AddScoped<AdvisementService>();
         services.AddScoped<StudentServicesService>();
+        services.AddScoped<AttendanceService>();
+        services.AddScoped<TimetableService>();
+        services.AddScoped<NoticeService>();
+        services.AddScoped<StaffService>();
+        services.AddScoped<GuardianService>();
 
         // HR / payroll integration is provider-agnostic (None | Webhook).
         services.Configure<HrOptions>(config.GetSection("Hr"));

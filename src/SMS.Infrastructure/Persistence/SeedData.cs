@@ -66,6 +66,45 @@ public static class SeedData
             new FinancialTransaction { StudentId = students[0].Id, FeeTypeId = fee.Id, Type = TransactionType.Charge, Amount = 150000m, Description = "Tuition", PostedUtc = DateTimeOffset.UtcNow.AddDays(-20) },
             new FinancialTransaction { StudentId = students[0].Id, Type = TransactionType.Payment, Amount = -90000m, Method = PaymentMethod.Card, Reference = "RCPT-1001", Description = "Part payment", PostedUtc = DateTimeOffset.UtcNow.AddDays(-5) });
 
+        // Teachers / staff
+        var t1 = new StaffFaculty { StaffNumber = "T001", FirstName = "Donald", LastName = "Knuth", Email = "dknuth@example.edu", Department = "Computer Science", Title = "Professor" };
+        var t2 = new StaffFaculty { StaffNumber = "T002", FirstName = "Barbara", LastName = "Liskov", Email = "bliskov@example.edu", Department = "Computer Science", Title = "Lecturer" };
+        db.StaffFaculty.AddRange(t1, t2);
+
+        // Notices
+        db.Notices.AddRange(
+            new Notice { Title = "Welcome to the Fall 2026 semester", Body = "Classes begin August 25. Check your timetable and settle any outstanding fees.", Audience = NoticeAudience.All, Pinned = true, PostedBy = "registrar" },
+            new Notice { Title = "Exam timetable published", Body = "The end-of-semester examination timetable is now available under Examinations.", Audience = NoticeAudience.Students, PostedBy = "exams.officer" },
+            new Notice { Title = "Staff meeting", Body = "Faculty meeting Friday 3pm in the Senate Room.", Audience = NoticeAudience.Staff, PostedBy = "dean" });
+        await db.SaveChangesAsync(ct);
+
+        // Timetable (CS101 Mon/Wed, CS102 Tue/Thu)
+        db.TimetableSlots.AddRange(
+            new TimetableSlot { CourseId = c1.Id, TermId = term.Id, Day = DayOfWeek.Monday, StartTime = new TimeOnly(9, 0), EndTime = new TimeOnly(10, 30), Room = "A101", StaffFacultyId = t1.Id },
+            new TimetableSlot { CourseId = c1.Id, TermId = term.Id, Day = DayOfWeek.Wednesday, StartTime = new TimeOnly(9, 0), EndTime = new TimeOnly(10, 30), Room = "A101", StaffFacultyId = t1.Id },
+            new TimetableSlot { CourseId = c2.Id, TermId = term.Id, Day = DayOfWeek.Tuesday, StartTime = new TimeOnly(11, 0), EndTime = new TimeOnly(12, 30), Room = "B201", StaffFacultyId = t2.Id },
+            new TimetableSlot { CourseId = c2.Id, TermId = term.Id, Day = DayOfWeek.Thursday, StartTime = new TimeOnly(11, 0), EndTime = new TimeOnly(12, 30), Room = "B201", StaffFacultyId = t2.Id });
+
+        // Attendance: a week of CS101 for the first three students
+        var start = new DateOnly(2026, 9, 1);
+        for (int d = 0; d < 5; d++)
+        {
+            var day = start.AddDays(d);
+            for (int si = 0; si < 3; si++)
+            {
+                var status = (si + d) % 4 == 3 ? AttendanceStatus.Absent : (si + d) % 5 == 4 ? AttendanceStatus.Late : AttendanceStatus.Present;
+                db.AttendanceRecords.Add(new AttendanceRecord { StudentId = students[si].Id, CourseId = c1.Id, TermId = term.Id, Date = day, Status = status });
+            }
+        }
+
+        // Parent/guardian linked to the first two students
+        var g1 = new Guardian { FirstName = "Judith", LastName = "Lovelace", Email = "jlovelace@example.edu", Phone = "555-0100", Relationship = "Mother" };
+        db.Guardians.Add(g1);
+        await db.SaveChangesAsync(ct);
+        db.StudentGuardians.AddRange(
+            new StudentGuardian { StudentId = students[0].Id, GuardianId = g1.Id, IsPrimary = true },
+            new StudentGuardian { StudentId = students[1].Id, GuardianId = g1.Id, IsPrimary = false });
+
         await db.SaveChangesAsync(ct);
     }
 }

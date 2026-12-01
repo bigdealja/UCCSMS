@@ -121,6 +121,11 @@ Then put your TLS certificate in `deploy/certs/` and enable the `443` server blo
 | **Exam-work payments (HR)** ✅ | Dated rate tables, work claims computed from rates, second-person approval, pluggable HR/payroll export |
 | **Data migration toolkit** ✅ | Staged, idempotent Aeorion→new migration (SQL or CSV source): academic spine + finance ledger + admissions (leads/applications), reconciliation report, dry-run — see MIGRATION.md |
 | **Student services** ✅ | Housing (assign/check-in/out), sports participation, chapel attendance + attendance-rate summary, confidential health visits (own permission, audit-logged) |
+| **Attendance** ✅ | Daily class attendance per course/date (Present/Absent/Late/Excused), idempotent marking, student attendance-rate summary (excused excluded) |
+| **Timetable** ✅ | Weekly class schedule (course × weekday × time × room × instructor) with a day-grid view |
+| **Notices** ✅ | Announcements by audience (All/Students/Staff/Parents), pinned + expiring, audience-filtered active feed |
+| **Teachers & staff** ✅ | Staff/faculty directory (number, name, department, title, status) |
+| **Parents & guardians** ✅ | Guardian records linked to students (many-to-many) + a read-only **parent portal** view (each child's status, balance, attendance) |
 | **Production hardening** ✅ | Structured logging, health probes, OpenTelemetry; TLS + security headers; file-based secrets; scheduled backups + restore; CI/CD image publish & gated deploy — see Operations below |
 | **11 — Data migration + cutover** | Migrate from the current Aeorion databases |
 
@@ -536,6 +541,31 @@ student ledger, with charge/payment signs normalised and insert-once de-duplicat
 **admissions history** (leads and applications, applications linked back to their lead). The source
 is pluggable — the live Aeorion SQL Server (`SqlLegacySource`, with overridable per-table queries)
 or exported CSVs (`CsvLegacySource`) for an offline run.
+
+## School operations (attendance, timetable, notices, teachers, parents)
+
+A set of day-to-day school modules (API under the paths shown; React pages under the sidebar's
+**Academics** and **People & Comms** sections):
+
+- **Attendance** — `POST /api/attendance/mark` records a roster for a course on a date
+  (Present/Absent/Late/Excused), idempotent per student+course+date;
+  `GET /api/attendance/student/{id}/summary` gives the attendance rate (excused excluded from the
+  denominator). Permissions `attendance.read` / `attendance.manage`.
+- **Timetable** — `GET/POST /api/timetable` manage weekly class slots (course, weekday, start/end,
+  room, instructor); the page shows a Monday–Friday grid. Permissions `timetable.read` / `timetable.manage`.
+- **Notices** — `GET /api/notices` returns the active, audience-filtered feed (pinned first, expired
+  hidden); `POST /api/notices` publishes to All/Students/Staff/Parents. Permissions `notices.read` /
+  `notices.manage`.
+- **Teachers & staff** — `GET/POST/PUT /api/staff` manage the faculty directory. Permissions
+  `staff.read` / `staff.manage`.
+- **Parents & guardians** — `POST /api/guardians` + `/api/guardians/link` manage guardians and their
+  many-to-many links to students; `GET /api/guardians/{id}/portal` is the **parent-portal** view —
+  each linked child with status, outstanding balance and attendance rate. Permissions `parents.read` /
+  `parents.manage`.
+
+Two roles were added — **Teacher** (students/grades/attendance/timetable/notices) and **Parent**
+(notices + their children via the portal). Full per-user login for these roles is enforced in
+production via Keycloak; the demo signs in as Administrator and shows every screen.
 
 ## Operations (production hardening)
 
