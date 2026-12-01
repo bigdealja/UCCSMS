@@ -69,24 +69,4 @@ public class SchoolOpsTests
         Assert.DoesNotContain(forStudents, n => n.Title == "Staff only" || n.Title == "Expired");
     }
 
-    [Fact]
-    public async Task Guardian_link_powers_parent_portal_view()
-    {
-        using var db = NewDb(); var (sid, cid, tid) = await Seed(db);
-        db.FinancialTransactions.Add(new FinancialTransaction { StudentId = sid, Type = TransactionType.Charge, Amount = 1000m });
-        db.AttendanceRecords.AddRange(
-            new AttendanceRecord { StudentId = sid, CourseId = cid, Date = new DateOnly(2026,9,1), Status = AttendanceStatus.Present },
-            new AttendanceRecord { StudentId = sid, CourseId = cid, Date = new DateOnly(2026,9,2), Status = AttendanceStatus.Absent });
-        await db.SaveChangesAsync();
-
-        var svc = new GuardianService(db);
-        var g = await svc.CreateAsync(new Guardian { FirstName = "P", LastName = "Arent", Relationship = "Mother" });
-        await svc.LinkAsync(sid, g.Id, true);
-        await svc.LinkAsync(sid, g.Id, true);   // idempotent link
-
-        var view = await svc.ParentViewAsync(g.Id);
-        var child = Assert.Single(view.Children);
-        Assert.Equal(1000m, child.Balance);
-        Assert.Equal(50.0, child.AttendanceRate);   // 1 present of 2
-    }
 }

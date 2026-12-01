@@ -69,8 +69,6 @@ public class SmsDbContext : DbContext
     public DbSet<AttendanceRecord> AttendanceRecords => Set<AttendanceRecord>();
     public DbSet<TimetableSlot> TimetableSlots => Set<TimetableSlot>();
     public DbSet<Notice> Notices => Set<Notice>();
-    public DbSet<Guardian> Guardians => Set<Guardian>();
-    public DbSet<StudentGuardian> StudentGuardians => Set<StudentGuardian>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -170,8 +168,6 @@ public class SmsDbContext : DbContext
         b.Entity<AttendanceRecord>().HasQueryFilter(x => !x.IsDeleted);
         b.Entity<TimetableSlot>().HasQueryFilter(x => !x.IsDeleted);
         b.Entity<Notice>().HasQueryFilter(x => !x.IsDeleted);
-        b.Entity<Guardian>().HasQueryFilter(x => !x.IsDeleted);
-        b.Entity<StudentGuardian>().HasQueryFilter(x => !x.IsDeleted);
         b.Entity<PayRate>().HasIndex(x => new { x.WorkType, x.EffectiveFrom });
         b.Entity<WorkClaim>().HasIndex(x => x.Status);
         b.Entity<HousingAssignment>().HasIndex(x => x.StudentId);
@@ -181,8 +177,6 @@ public class SmsDbContext : DbContext
         b.Entity<AttendanceRecord>().HasIndex(x => new { x.StudentId, x.CourseId, x.Date });
         b.Entity<TimetableSlot>().HasIndex(x => new { x.TermId, x.Day });
         b.Entity<Notice>().HasIndex(x => new { x.Audience, x.PublishedUtc });
-        b.Entity<StudentGuardian>().HasIndex(x => new { x.StudentId, x.GuardianId }).IsUnique();
-        b.Entity<StudentGuardian>().HasIndex(x => x.GuardianId);
         b.Entity<PayRate>().Property(x => x.RatePerUnit).HasPrecision(18, 2);
         b.Entity<WorkClaim>().Property(x => x.Units).HasPrecision(18, 2);
         b.Entity<WorkClaim>().Property(x => x.RatePerUnit).HasPrecision(18, 2);

@@ -33,8 +33,6 @@ public static class Permissions
         ("notices.manage", "Post notices"),
         ("staff.read", "View teachers/staff"),
         ("staff.manage", "Manage teachers/staff"),
-        ("parents.read", "View parents/guardians"),
-        ("parents.manage", "Manage parents/guardians"),
     };
 
     public static readonly Dictionary<string, string[]> RoleMap = new()
@@ -42,7 +40,7 @@ public static class Permissions
         ["Admin"] = All.Select(p => p.Key).ToArray(),
         ["Registrar"] = new[] { "students.read","students.write","admissions.read","admissions.decide","registration.write",
             "grades.read","grades.change.approve","documents.read","documents.write","cases.read","cases.create","cases.approve",
-            "reports.read","pdf.generate","exams.manage","audit.read","examiners.manage","papers.manage","scripts.manage","payroll.manage","studentservices.read","studentservices.manage","attendance.read","attendance.manage","timetable.read","timetable.manage","notices.read","notices.manage","staff.read","staff.manage","parents.read","parents.manage" },
+            "reports.read","pdf.generate","exams.manage","audit.read","examiners.manage","papers.manage","scripts.manage","payroll.manage","studentservices.read","studentservices.manage","attendance.read","attendance.manage","timetable.read","timetable.manage","notices.read","notices.manage","staff.read","staff.manage" },
         ["AdmissionsOfficer"] = new[] { "admissions.read","admissions.decide","students.read","documents.read","documents.write","cases.read","cases.create","pdf.generate" },
         ["ExaminationOfficer"] = new[] { "exams.manage","exams.schedule","grades.read","grades.change.propose","cases.read","cases.create","reports.read","pdf.generate","examiners.manage","papers.manage","scripts.manage" },
         ["Lecturer"] = new[] { "grades.read","grades.import","grades.change.propose","cases.read","cases.create","assistant.use","attendance.read","attendance.manage","timetable.read","notices.read","students.read","staff.read" },
@@ -50,7 +48,6 @@ public static class Permissions
         ["FinanceOfficer"] = new[] { "finance.read","finance.post","students.read","reports.read","payroll.manage" },
         ["Student"] = new[] { "assistant.use","notices.read","timetable.read","attendance.read" },
         ["Teacher"] = new[] { "students.read","grades.read","grades.import","grades.change.propose","attendance.read","attendance.manage","timetable.read","notices.read","cases.read","cases.create","assistant.use","staff.read" },
-        ["Parent"] = new[] { "notices.read","parents.read","timetable.read","attendance.read" },
         ["Auditor"] = new[] { "students.read","admissions.read","grades.read","finance.read","documents.read","cases.read","reports.read","audit.read" },
     };
 }

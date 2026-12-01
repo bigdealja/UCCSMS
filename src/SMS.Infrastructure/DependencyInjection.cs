@@ -120,7 +120,6 @@ public static class DependencyInjection
         services.AddScoped<TimetableService>();
         services.AddScoped<NoticeService>();
         services.AddScoped<StaffService>();
-        services.AddScoped<GuardianService>();
 
         // HR / payroll integration is provider-agnostic (None | Webhook).
         services.Configure<HrOptions>(config.GetSection("Hr"));

@@ -97,14 +97,6 @@ public static class SeedData
             }
         }
 
-        // Parent/guardian linked to the first two students
-        var g1 = new Guardian { FirstName = "Judith", LastName = "Lovelace", Email = "jlovelace@example.edu", Phone = "555-0100", Relationship = "Mother" };
-        db.Guardians.Add(g1);
-        await db.SaveChangesAsync(ct);
-        db.StudentGuardians.AddRange(
-            new StudentGuardian { StudentId = students[0].Id, GuardianId = g1.Id, IsPrimary = true },
-            new StudentGuardian { StudentId = students[1].Id, GuardianId = g1.Id, IsPrimary = false });
-
         await db.SaveChangesAsync(ct);
     }
 }

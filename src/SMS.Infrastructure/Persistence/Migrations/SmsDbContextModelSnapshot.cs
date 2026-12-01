@@ -1760,51 +1760,6 @@ namespace SMS.Infrastructure.Persistence.Migrations
                     b.ToTable("GradeSchemes");
                 });
 
-            modelBuilder.Entity("SMS.Domain.Entities.Guardian", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTimeOffset>("CreatedUtc")
-                        .HasColumnType("datetimeoffset");
-
-                    b.Property<string>("Email")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("FirstName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("LastName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("ModifiedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTimeOffset?>("ModifiedUtc")
-                        .HasColumnType("datetimeoffset");
-
-                    b.Property<string>("Phone")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Relationship")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Guardians");
-                });
-
             modelBuilder.Entity("SMS.Domain.Entities.HealthVisit", b =>
                 {
                     b.Property<int>("Id")
@@ -3061,48 +3016,6 @@ namespace SMS.Infrastructure.Persistence.Migrations
                     b.ToTable("Students");
                 });
 
-            modelBuilder.Entity("SMS.Domain.Entities.StudentGuardian", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTimeOffset>("CreatedUtc")
-                        .HasColumnType("datetimeoffset");
-
-                    b.Property<int>("GuardianId")
-                        .HasColumnType("int");
-
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("IsPrimary")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("ModifiedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTimeOffset?>("ModifiedUtc")
-                        .HasColumnType("datetimeoffset");
-
-                    b.Property<int>("StudentId")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("GuardianId");
-
-                    b.HasIndex("StudentId", "GuardianId")
-                        .IsUnique();
-
-                    b.ToTable("StudentGuardians");
-                });
-
             modelBuilder.Entity("SMS.Domain.Entities.Term", b =>
                 {
                     b.Property<int>("Id")
@@ -3952,25 +3865,6 @@ namespace SMS.Infrastructure.Persistence.Migrations
                     b.Navigation("Programme");
                 });
 
-            modelBuilder.Entity("SMS.Domain.Entities.StudentGuardian", b =>
-                {
-                    b.HasOne("SMS.Domain.Entities.Guardian", "Guardian")
-                        .WithMany("Students")
-                        .HasForeignKey("GuardianId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("SMS.Domain.Entities.Student", "Student")
-                        .WithMany()
-                        .HasForeignKey("StudentId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Guardian");
-
-                    b.Navigation("Student");
-                });
-
             modelBuilder.Entity("SMS.Domain.Entities.TimetableSlot", b =>
                 {
                     b.HasOne("SMS.Domain.Entities.Course", "Course")
@@ -4036,11 +3930,6 @@ namespace SMS.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("SMS.Domain.Entities.GradeScheme", b =>
                 {
                     b.Navigation("Bands");
-                });
-
-            modelBuilder.Entity("SMS.Domain.Entities.Guardian", b =>
-                {
-                    b.Navigation("Students");
                 });
 
             modelBuilder.Entity("SMS.Domain.Entities.Programme", b =>

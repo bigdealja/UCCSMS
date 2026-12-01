@@ -29,7 +29,6 @@ import AttendancePage from './pages/AttendancePage'
 import TimetablePage from './pages/TimetablePage'
 import NoticesPage from './pages/NoticesPage'
 import TeachersPage from './pages/TeachersPage'
-import GuardiansPage from './pages/GuardiansPage'
 import './index.css'
 
 function Shell() {
@@ -77,7 +76,6 @@ function Shell() {
           <NavLink to="/payroll">Exam-Work Pay</NavLink>
           <div className="nav-section">People &amp; Comms</div>
           <NavLink to="/teachers">Teachers &amp; Staff</NavLink>
-          <NavLink to="/guardians">Parents &amp; Guardians</NavLink>
           <NavLink to="/notices">Notices</NavLink>
           <div className="nav-section">System</div>
           <NavLink to="/assistant">Assistant</NavLink>
@@ -121,7 +119,6 @@ function Shell() {
           <Route path="/timetable" element={<TimetablePage />} />
           <Route path="/attendance" element={<AttendancePage />} />
           <Route path="/teachers" element={<TeachersPage />} />
-          <Route path="/guardians" element={<GuardiansPage />} />
           <Route path="/notices" element={<NoticesPage />} />
         </Routes>
       </main>

@@ -125,7 +125,6 @@ Then put your TLS certificate in `deploy/certs/` and enable the `443` server blo
 | **Timetable** ✅ | Weekly class schedule (course × weekday × time × room × instructor) with a day-grid view |
 | **Notices** ✅ | Announcements by audience (All/Students/Staff/Parents), pinned + expiring, audience-filtered active feed |
 | **Teachers & staff** ✅ | Staff/faculty directory (number, name, department, title, status) |
-| **Parents & guardians** ✅ | Guardian records linked to students (many-to-many) + a read-only **parent portal** view (each child's status, balance, attendance) |
 | **Production hardening** ✅ | Structured logging, health probes, OpenTelemetry; TLS + security headers; file-based secrets; scheduled backups + restore; CI/CD image publish & gated deploy — see Operations below |
 | **11 — Data migration + cutover** | Migrate from the current Aeorion databases |
 
@@ -558,14 +557,9 @@ A set of day-to-day school modules (API under the paths shown; React pages under
   `notices.manage`.
 - **Teachers & staff** — `GET/POST/PUT /api/staff` manage the faculty directory. Permissions
   `staff.read` / `staff.manage`.
-- **Parents & guardians** — `POST /api/guardians` + `/api/guardians/link` manage guardians and their
-  many-to-many links to students; `GET /api/guardians/{id}/portal` is the **parent-portal** view —
-  each linked child with status, outstanding balance and attendance rate. Permissions `parents.read` /
-  `parents.manage`.
 
-Two roles were added — **Teacher** (students/grades/attendance/timetable/notices) and **Parent**
-(notices + their children via the portal). Full per-user login for these roles is enforced in
-production via Keycloak; the demo signs in as Administrator and shows every screen.
+A **Teacher** role (students/grades/attendance/timetable/notices) was added; full per-user login is
+enforced in production via Keycloak, and the demo signs in as Administrator and shows every screen.
 
 ## Operations (production hardening)
 
