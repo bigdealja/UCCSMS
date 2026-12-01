@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 import ReactDOM from 'react-dom/client'
 import { BrowserRouter, Routes, Route, Link, NavLink } from 'react-router-dom'
 import StudentsPage from './pages/StudentsPage'
@@ -28,37 +28,58 @@ import GradeGovernancePage from './pages/GradeGovernancePage'
 import './index.css'
 
 function Shell() {
+  const [collapsed, setCollapsed] = useState(false)
   return (
-    <div className="app">
+    <div className={'app' + (collapsed ? ' sidebar-hidden' : '')}>
       <aside className="sidebar">
-        <h1>SMS</h1>
+        <div className="sidebar-brand">
+          <span className="logo">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1 2.7 2.5 6 2.5s6-1.5 6-2.5v-5"/></svg>
+          </span>
+          UCCSMS
+        </div>
+        <div className="profile">
+          <span className="avatar">AD</span>
+          <span className="who"><span>Welcome,</span><strong>Administrator</strong></span>
+        </div>
         <nav>
+          <div className="nav-section">Main</div>
           <NavLink to="/" end>Dashboard</NavLink>
+          <div className="nav-section">Admissions &amp; Students</div>
           <NavLink to="/admissions">Admissions &amp; CRM</NavLink>
           <NavLink to="/students">Students</NavLink>
           <NavLink to="/advisement">Advisement</NavLink>
+          <div className="nav-section">Academics</div>
           <NavLink to="/gradebook">Gradebook</NavLink>
           <NavLink to="/grade-import">Grade Import</NavLink>
           <a className="muted" title="Coming soon">Registration</a>
+          <NavLink to="/grading">Grade Schemes</NavLink>
+          <NavLink to="/grade-governance">Grade Governance</NavLink>
+          <div className="nav-section">Examinations</div>
           <NavLink to="/exams">Examinations</NavLink>
           <NavLink to="/exam-scheduling">Exam Scheduling</NavLink>
           <NavLink to="/examiners">External Examiners</NavLink>
           <NavLink to="/question-papers">Question Papers</NavLink>
           <NavLink to="/scripts">Scripts &amp; Custody</NavLink>
           <NavLink to="/assessment-ops">Assessment Ops</NavLink>
-          <NavLink to="/grading">Grade Schemes</NavLink>
-          <NavLink to="/grade-governance">Grade Governance</NavLink>
+          <div className="nav-section">Student Services</div>
+          <NavLink to="/student-services">Student Services</NavLink>
+          <NavLink to="/documents">Documents</NavLink>
+          <NavLink to="/cases">Cases</NavLink>
+          <NavLink to="/finance">Finance</NavLink>
+          <NavLink to="/payroll">Exam-Work Pay</NavLink>
+          <div className="nav-section">System</div>
           <NavLink to="/assistant">Assistant</NavLink>
           <NavLink to="/access">Access &amp; Roles</NavLink>
           <NavLink to="/audit">Audit Trail</NavLink>
-          <NavLink to="/cases">Cases</NavLink>
-          <NavLink to="/documents">Documents</NavLink>
-          <NavLink to="/student-services">Student Services</NavLink>
-          <NavLink to="/finance">Finance</NavLink>
-          <NavLink to="/payroll">Exam-Work Pay</NavLink>
           <NavLink to="/moodle">Moodle Sync</NavLink>
         </nav>
       </aside>
+      <div className="main-col">
+      <header className="topbar">
+        <button className="burger" onClick={() => setCollapsed(c => !c)} title="Toggle menu" aria-label="Toggle menu">&#9776;</button>
+        <div className="user"><span className="avatar">AD</span>Administrator</div>
+      </header>
       <main className="content">
         <Routes>
           <Route path="/" element={<DashboardPage />} />
@@ -88,6 +109,8 @@ function Shell() {
           <Route path="/payroll" element={<PayrollPage />} />
         </Routes>
       </main>
+      <footer className="footer">UCC Student Management System — unified admissions, academics, examinations &amp; finance</footer>
+      </div>
     </div>
   )
 }

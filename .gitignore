@@ -14,3 +14,6 @@ appsettings.*.local.json
 deploy/certs/
 *.pem
 *.key
+
+# Built SPA bundled into the API (generated)
+src/SMS.Api/wwwroot/
