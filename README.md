@@ -122,6 +122,7 @@ Then put your TLS certificate in `deploy/certs/` and enable the `443` server blo
 | **Billing & student accounts** ✅ | **Invoices** (issue posts to the ledger), **payments**, **scholarships/aid/sponsor** credits, **instalment plans**, **late fees**, and **automatic financial holds** when an account is overdue (auto-released when cleared) — closes the loop with registration |
 | **Curriculum & degree audit** ✅ | Programme **requirement groups** (all-of / credits-from), and a **degree audit** that measures a student's completed courses against them — per-group progress, what's left, and an eligible-to-graduate verdict |
 | **Student self-service portal** ✅ | A student-facing dashboard — my schedule, grades, account balance + invoices (pay online), degree progress, holds, and notices — with **self-registration/drop** and online payment for one's own record |
+| **Transcripts & academic standing** ✅ | Term-grouped transcript with **term GPA, cumulative GPA** and credits, derived **academic standing** (Good Standing / Dean's List / Probation / Suspension), an eligibility verdict, and an official **PDF** |
 | **Exam-work payments (HR)** ✅ | Dated rate tables, work claims computed from rates, second-person approval, pluggable HR/payroll export |
 | **Data migration toolkit** ✅ | Staged, idempotent Aeorion→new migration (SQL or CSV source): academic spine + finance ledger + admissions (leads/applications), reconciliation report, dry-run — see MIGRATION.md |
 | **Student services** ✅ | Housing (assign/check-in/out), sports participation, chapel attendance + attendance-rate summary, confidential health visits (own permission, audit-logged) |
@@ -565,6 +566,24 @@ university needs (API under `/api/registration/*`, React **Registration** page u
 Permissions: `registration.read` (view), `registration.write` (add/drop — students self-serve),
 `registration.manage` (sections, prerequisites, holds). This replaces the former "Registration —
 coming soon" placeholder.
+
+## Transcripts & academic standing
+
+A full academic record built from the gradebook and the configurable grade schemes (API under
+`/api/academic-record/*` and the existing `/api/pdf/transcript/{id}`, React **Transcript** page):
+
+- **Term-grouped transcript** — each term's courses with credits, letter grade and quality points,
+  the **term GPA**, the running **cumulative GPA (CGPA)** and credits to date.
+- **Academic standing** (derived, thresholds configurable) — **Good Standing** (CGPA ≥ 2.0),
+  **Dean's List** (a strong term), **Academic Probation** (CGPA below the minimum), **Academic
+  Suspension** (CGPA below 1.0, or a second consecutive probation term) — computed per term and as a
+  current standing.
+- **Eligibility** verdict (credits + CGPA vs the programme minimum) and an official **PDF transcript**
+  (QuestPDF) carrying the term breakdown, GPA progression and standing.
+
+Permission `transcripts.read` (Registrar, Dean, Student for their own, Auditor, Admin); the PDF uses
+`pdf.generate`. GPA uses each programme level's active grade scheme's quality points — nothing is
+hard-coded.
 
 ## Student self-service portal
 

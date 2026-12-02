@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using SMS.Infrastructure.AcademicRecords;
 using SMS.Domain.Entities;
 using SMS.Domain.Enums;
 using SMS.Infrastructure.Grading;
@@ -17,7 +18,7 @@ public class PdfTests
         GradeSchemeSeeder.EnsureSeededAsync(db).GetAwaiter().GetResult();
         return db;
     }
-    static PdfService Svc(SmsDbContext db) => new(db, new GradingService(db));
+    static PdfService Svc(SmsDbContext db) { var g = new GradingService(db); return new(db, g, new AcademicRecordService(db, g)); }
     static void AssertIsPdf(byte[] b)
     {
         Assert.True(b.Length > 500);

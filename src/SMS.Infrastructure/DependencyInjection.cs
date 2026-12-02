@@ -33,6 +33,7 @@ using SMS.Infrastructure.Registration;
 using SMS.Infrastructure.Billing;
 using SMS.Infrastructure.Curriculum;
 using SMS.Infrastructure.Portal;
+using SMS.Infrastructure.AcademicRecords;
 using SMS.Application.Hr;
 using SMS.Infrastructure.Hr;
 using SMS.Application.Ai;
@@ -128,6 +129,7 @@ public static class DependencyInjection
         services.AddScoped<BillingService>();
         services.AddScoped<DegreeAuditService>();
         services.AddScoped<StudentPortalService>();
+        services.AddScoped<AcademicRecordService>();
 
         // HR / payroll integration is provider-agnostic (None | Webhook).
         services.Configure<HrOptions>(config.GetSection("Hr"));

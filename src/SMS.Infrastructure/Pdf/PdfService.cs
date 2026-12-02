@@ -3,6 +3,7 @@ using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
 using SMS.Domain.Enums;
+using SMS.Infrastructure.AcademicRecords;
 using SMS.Infrastructure.Grading;
 using SMS.Infrastructure.Persistence;
 
@@ -15,18 +16,13 @@ public class PdfService
 {
     private readonly SmsDbContext _db;
     private readonly GradingService _grading;
+    private readonly AcademicRecordService _records;
     static PdfService() { QuestPDF.Settings.License = LicenseType.Community; }
-    public PdfService(SmsDbContext db, GradingService grading) { _db = db; _grading = grading; }
+    public PdfService(SmsDbContext db, GradingService grading, AcademicRecordService records) { _db = db; _grading = grading; _records = records; }
 
     public async Task<byte[]> TranscriptAsync(int studentId, CancellationToken ct = default)
     {
-        var s = await _db.Students.AsNoTracking().FirstOrDefaultAsync(x => x.Id == studentId, ct)
-                ?? throw new InvalidOperationException("Student not found.");
-        var programme = await _db.Programmes.AsNoTracking().FirstOrDefaultAsync(p => p.Id == s.ProgrammeId, ct);
-        var rows = await _db.Enrollments.AsNoTracking().Where(e => e.StudentId == studentId)
-            .Select(e => new { e.Course.Code, e.Course.Title, Term = e.Term.Name + " " + e.Term.Year, e.Course.Credits, e.LetterGrade })
-            .ToListAsync(ct);
-        var gpa = await _grading.ComputeGpaAsync(studentId, ct);
+        var rec = await _records.BuildAsync(studentId, ct);
 
         return Document.Create(doc =>
         {
@@ -41,31 +37,46 @@ public class PdfService
                 });
                 page.Content().PaddingVertical(10).Column(col =>
                 {
-                    col.Item().Text($"Student: {s.FirstName} {s.LastName}");
-                    col.Item().Text($"Student Number: {s.StudentNumber}");
-                    col.Item().Text($"Programme: {programme?.Name ?? "-"}");
-                    col.Item().Text($"Status: {s.Status}");
-                    col.Item().PaddingTop(12).Table(t =>
+                    col.Item().Text($"Student: {rec.Name}");
+                    col.Item().Text($"Student Number: {rec.StudentNumber}");
+                    col.Item().Text($"Programme: {rec.Programme} ({rec.Level})");
+
+                    foreach (var term in rec.Terms)
                     {
-                        t.ColumnsDefinition(c => { c.ConstantColumn(70); c.RelativeColumn(); c.ConstantColumn(90); c.ConstantColumn(55); c.ConstantColumn(55); });
-                        void H(string x) => t.Cell().Background(Colors.Grey.Lighten3).Padding(4).Text(x).Bold();
-                        H("Code"); H("Course"); H("Term"); H("Credits"); H("Grade");
-                        foreach (var r in rows)
+                        col.Item().PaddingTop(12).Text(term.Term).Bold().FontSize(12);
+                        col.Item().PaddingTop(2).Table(t =>
                         {
-                            t.Cell().Padding(4).Text(r.Code);
-                            t.Cell().Padding(4).Text(r.Title);
-                            t.Cell().Padding(4).Text(r.Term);
-                            t.Cell().Padding(4).Text(r.Credits.ToString());
-                            t.Cell().Padding(4).Text(r.LetterGrade ?? "-");
-                        }
-                    });
-                    col.Item().PaddingTop(12).Text($"Cumulative GPA: {gpa:0.00}").Bold();
+                            t.ColumnsDefinition(c => { c.ConstantColumn(70); c.RelativeColumn(); c.ConstantColumn(55); c.ConstantColumn(55); });
+                            void H(string x) => t.Cell().Background(Colors.Grey.Lighten3).Padding(4).Text(x).Bold();
+                            H("Code"); H("Course"); H("Credits"); H("Grade");
+                            foreach (var cse in term.Courses)
+                            {
+                                t.Cell().Padding(4).Text(cse.Code);
+                                t.Cell().Padding(4).Text(cse.Title);
+                                t.Cell().Padding(4).Text(cse.Credits.ToString());
+                                t.Cell().Padding(4).Text(cse.Grade ?? "-");
+                            }
+                        });
+                        col.Item().PaddingTop(3).Text($"Term GPA {term.TermGpa:0.00}  ·  Cumulative GPA {term.CumulativeGpa:0.00}  ·  Credits {term.CumulativeCredits}  ·  Standing: {Humanise(term.Standing)}")
+                            .FontSize(9).FontColor(Colors.Grey.Darken1);
+                    }
+
+                    col.Item().PaddingTop(16).LineHorizontal(1);
+                    col.Item().PaddingTop(6).Text($"Cumulative GPA: {rec.Cgpa:0.00}   ·   Credits earned: {rec.CreditsEarned}/{rec.CreditsRequired}").Bold();
+                    col.Item().Text($"Academic standing: {Humanise(rec.CurrentStanding)}" + (rec.Eligible ? "   ·   Eligible to graduate" : "")).Bold();
                 });
                 page.Footer().AlignCenter().Text($"Generated {DateTime.UtcNow:yyyy-MM-dd} · This is a system-generated transcript.")
                     .FontSize(8).FontColor(Colors.Grey.Medium);
             });
         }).GeneratePdf();
     }
+
+    static string Humanise(string standing) => standing switch
+    {
+        "GoodStanding" => "Good Standing",
+        "DeansList" => "Dean's List",
+        _ => standing
+    };
 
     public async Task<byte[]> AcceptanceLetterAsync(int applicationId, CancellationToken ct = default)
     {
