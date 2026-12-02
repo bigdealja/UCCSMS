@@ -69,6 +69,9 @@ public class SmsDbContext : DbContext
     public DbSet<AttendanceRecord> AttendanceRecords => Set<AttendanceRecord>();
     public DbSet<TimetableSlot> TimetableSlots => Set<TimetableSlot>();
     public DbSet<Notice> Notices => Set<Notice>();
+    public DbSet<CourseSection> CourseSections => Set<CourseSection>();
+    public DbSet<CoursePrerequisite> CoursePrerequisites => Set<CoursePrerequisite>();
+    public DbSet<RegistrationHold> RegistrationHolds => Set<RegistrationHold>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -168,6 +171,9 @@ public class SmsDbContext : DbContext
         b.Entity<AttendanceRecord>().HasQueryFilter(x => !x.IsDeleted);
         b.Entity<TimetableSlot>().HasQueryFilter(x => !x.IsDeleted);
         b.Entity<Notice>().HasQueryFilter(x => !x.IsDeleted);
+        b.Entity<CourseSection>().HasQueryFilter(x => !x.IsDeleted);
+        b.Entity<CoursePrerequisite>().HasQueryFilter(x => !x.IsDeleted);
+        b.Entity<RegistrationHold>().HasQueryFilter(x => !x.IsDeleted);
         b.Entity<PayRate>().HasIndex(x => new { x.WorkType, x.EffectiveFrom });
         b.Entity<WorkClaim>().HasIndex(x => x.Status);
         b.Entity<HousingAssignment>().HasIndex(x => x.StudentId);
@@ -177,6 +183,13 @@ public class SmsDbContext : DbContext
         b.Entity<AttendanceRecord>().HasIndex(x => new { x.StudentId, x.CourseId, x.Date });
         b.Entity<TimetableSlot>().HasIndex(x => new { x.TermId, x.Day });
         b.Entity<Notice>().HasIndex(x => new { x.Audience, x.PublishedUtc });
+        b.Entity<CourseSection>().HasIndex(x => new { x.CourseId, x.TermId, x.SectionCode }).IsUnique();
+        b.Entity<CoursePrerequisite>().HasIndex(x => new { x.CourseId, x.RequiresCourseId }).IsUnique();
+        b.Entity<RegistrationHold>().HasIndex(x => new { x.StudentId, x.Active });
+        b.Entity<Enrollment>().HasIndex(x => x.CourseSectionId);
+        // Prereq has two FKs to Course -> disable cascade to avoid multiple cascade paths on SQL Server.
+        b.Entity<CoursePrerequisite>().HasOne(x => x.Course).WithMany().HasForeignKey(x => x.CourseId).OnDelete(DeleteBehavior.Restrict);
+        b.Entity<CoursePrerequisite>().HasOne(x => x.RequiresCourse).WithMany().HasForeignKey(x => x.RequiresCourseId).OnDelete(DeleteBehavior.Restrict);
         b.Entity<PayRate>().Property(x => x.RatePerUnit).HasPrecision(18, 2);
         b.Entity<WorkClaim>().Property(x => x.Units).HasPrecision(18, 2);
         b.Entity<WorkClaim>().Property(x => x.RatePerUnit).HasPrecision(18, 2);

@@ -27,6 +27,7 @@ import GradebookPage from './pages/GradebookPage'
 import GradeGovernancePage from './pages/GradeGovernancePage'
 import AttendancePage from './pages/AttendancePage'
 import TimetablePage from './pages/TimetablePage'
+import RegistrationPage from './pages/RegistrationPage'
 import NoticesPage from './pages/NoticesPage'
 import TeachersPage from './pages/TeachersPage'
 import './index.css'
@@ -56,7 +57,7 @@ function Shell() {
           <div className="nav-section">Academics</div>
           <NavLink to="/gradebook">Gradebook</NavLink>
           <NavLink to="/grade-import">Grade Import</NavLink>
-          <a className="muted" title="Coming soon">Registration</a>
+          <NavLink to="/registration">Registration</NavLink>
           <NavLink to="/grading">Grade Schemes</NavLink>
           <NavLink to="/grade-governance">Grade Governance</NavLink>
           <NavLink to="/timetable">Timetable</NavLink>
@@ -99,6 +100,7 @@ function Shell() {
           <Route path="/advisement" element={<AdvisementPage />} />
           <Route path="/gradebook" element={<GradebookPage />} />
           <Route path="/grade-import" element={<GradeImportPage />} />
+          <Route path="/registration" element={<RegistrationPage />} />
           <Route path="/moodle" element={<MoodlePage />} />
           <Route path="/exams" element={<ExamsPage />} />
           <Route path="/exam-scheduling" element={<ExamSchedulingPage />} />

@@ -118,6 +118,7 @@ Then put your TLS certificate in `deploy/certs/` and enable the `443` server blo
 | **Scripts & custody** ✅ | Script bundles with full chain of custody, scanning, issue-to-marker, marked uploads, retention + witnessed disposal |
 | **Assessment operations register** ✅ | One record per sitting; milestones drive auto stage + status (ready/at-risk/overdue/blocked/complete) + needs-attention view |
 | **Advisement & graduation** ✅ | Programme progress (credits earned/required, GPA, outstanding/failed courses) + graduation-eligibility verdict |
+| **Course registration** ✅ | Course **sections** (capacity, instructor, open/closed), **prerequisites**, **registration holds** (financial/academic/…), student **add/drop** with capacity + automatic **wait-listing** and promotion |
 | **Exam-work payments (HR)** ✅ | Dated rate tables, work claims computed from rates, second-person approval, pluggable HR/payroll export |
 | **Data migration toolkit** ✅ | Staged, idempotent Aeorion→new migration (SQL or CSV source): academic spine + finance ledger + admissions (leads/applications), reconciliation report, dry-run — see MIGRATION.md |
 | **Student services** ✅ | Housing (assign/check-in/out), sports participation, chapel attendance + attendance-rate summary, confidential health visits (own permission, audit-logged) |
@@ -541,7 +542,28 @@ student ledger, with charge/payment signs normalised and insert-once de-duplicat
 is pluggable — the live Aeorion SQL Server (`SqlLegacySource`, with overridable per-table queries)
 or exported CSVs (`CsvLegacySource`) for an offline run.
 
-## School operations (attendance, timetable, notices, teachers, parents)
+## Course registration
+
+The academic spine: students register into **sections** of a course each term, with the controls a
+university needs (API under `/api/registration/*`, React **Registration** page under *Academics*):
+
+- **Sections** — `GET/POST /api/registration/sections` manage per-term offerings (section code,
+  capacity, instructor, open/closed); the list shows live seats and wait-list counts, and
+  `…/sections/{id}/roster` gives the class roster.
+- **Prerequisites** — `POST /api/registration/prerequisites`; a student can't register for a course
+  until the prerequisite course is **Completed**.
+- **Registration holds** — `POST /api/registration/holds` (Financial/Academic/Documents/Conduct/…)
+  **block** registration until released; the registrar releases them per student.
+- **Add / drop** — `POST /api/registration/register` enrols into a section, or **wait-lists** when
+  it's full; `…/drop` drops and **auto-promotes** the earliest wait-listed student into the freed
+  seat. A student can't double-register the same course in a term. Enrollments now carry their
+  `CourseSectionId`, so the timetable, attendance and rosters all key off the section.
+
+Permissions: `registration.read` (view), `registration.write` (add/drop — students self-serve),
+`registration.manage` (sections, prerequisites, holds). This replaces the former "Registration —
+coming soon" placeholder.
+
+## School operations (attendance, timetable, notices, teachers)
 
 A set of day-to-day school modules (API under the paths shown; React pages under the sidebar's
 **Academics** and **People & Comms** sections):

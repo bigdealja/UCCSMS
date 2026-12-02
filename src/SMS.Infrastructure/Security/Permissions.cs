@@ -8,7 +8,9 @@ public static class Permissions
     {
         ("students.read", "View students"), ("students.write", "Create/edit students"),
         ("admissions.read", "View admissions"), ("admissions.decide", "Record admission decisions"),
+        ("registration.read", "View registration/sections"),
         ("registration.write", "Register/add-drop"),
+        ("registration.manage", "Manage sections, prerequisites & holds"),
         ("grades.read", "View grades"), ("grades.import", "Import grades"),
         ("grades.change.propose", "Propose a grade change"), ("grades.change.approve", "Approve a grade change"),
         ("exams.manage", "Manage exams"), ("exams.schedule", "Schedule exams/rooms"),
@@ -38,7 +40,7 @@ public static class Permissions
     public static readonly Dictionary<string, string[]> RoleMap = new()
     {
         ["Admin"] = All.Select(p => p.Key).ToArray(),
-        ["Registrar"] = new[] { "students.read","students.write","admissions.read","admissions.decide","registration.write",
+        ["Registrar"] = new[] { "students.read","students.write","admissions.read","admissions.decide","registration.read","registration.write","registration.manage",
             "grades.read","grades.change.approve","documents.read","documents.write","cases.read","cases.create","cases.approve",
             "reports.read","pdf.generate","exams.manage","audit.read","examiners.manage","papers.manage","scripts.manage","payroll.manage","studentservices.read","studentservices.manage","attendance.read","attendance.manage","timetable.read","timetable.manage","notices.read","notices.manage","staff.read","staff.manage" },
         ["AdmissionsOfficer"] = new[] { "admissions.read","admissions.decide","students.read","documents.read","documents.write","cases.read","cases.create","pdf.generate" },
@@ -46,8 +48,8 @@ public static class Permissions
         ["Lecturer"] = new[] { "grades.read","grades.import","grades.change.propose","cases.read","cases.create","assistant.use","attendance.read","attendance.manage","timetable.read","notices.read","students.read","staff.read" },
         ["Dean"] = new[] { "grades.change.approve","cases.approve","reports.read","students.read","examiners.manage" },
         ["FinanceOfficer"] = new[] { "finance.read","finance.post","students.read","reports.read","payroll.manage" },
-        ["Student"] = new[] { "assistant.use","notices.read","timetable.read","attendance.read" },
-        ["Teacher"] = new[] { "students.read","grades.read","grades.import","grades.change.propose","attendance.read","attendance.manage","timetable.read","notices.read","cases.read","cases.create","assistant.use","staff.read" },
+        ["Student"] = new[] { "assistant.use","notices.read","timetable.read","attendance.read","registration.read","registration.write" },
+        ["Teacher"] = new[] { "students.read","grades.read","grades.import","grades.change.propose","attendance.read","attendance.manage","timetable.read","notices.read","cases.read","cases.create","assistant.use","staff.read","registration.read" },
         ["Auditor"] = new[] { "students.read","admissions.read","grades.read","finance.read","documents.read","cases.read","reports.read","audit.read" },
     };
 }

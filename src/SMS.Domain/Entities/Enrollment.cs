@@ -17,6 +17,9 @@ public class Enrollment : BaseEntity
     public int TermId { get; set; }
     public Term Term { get; set; } = default!;
 
+    public int? CourseSectionId { get; set; }
+    public CourseSection? CourseSection { get; set; }
+
     public EnrollmentStatus Status { get; set; } = EnrollmentStatus.Registered;
 
     // Grading

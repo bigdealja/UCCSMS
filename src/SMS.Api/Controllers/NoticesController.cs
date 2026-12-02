@@ -17,7 +17,10 @@ public class NoticesController : ControllerBase
 
     [HttpGet, HasPermission("notices.read")]
     public async Task<IActionResult> Active([FromQuery] NoticeAudience? audience, CancellationToken ct)
-        => Ok(await _svc.ActiveAsync(audience, ct));
+    {
+        var ns = await _svc.ActiveAsync(audience, ct);
+        return Ok(ns.Select(n => new { n.Id, n.Title, n.Body, audience = n.Audience.ToString(), n.Pinned, n.PublishedUtc, n.ExpiresUtc }));
+    }
 
     [HttpPost, HasPermission("notices.manage")]
     public async Task<IActionResult> Create(NoticeDto d, CancellationToken ct)

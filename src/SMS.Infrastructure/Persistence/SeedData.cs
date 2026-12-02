@@ -97,6 +97,22 @@ public static class SeedData
             }
         }
 
+        // Registration: sections, a prerequisite (CS102 needs CS101), and a financial hold
+        var sec101 = new CourseSection { CourseId = c1.Id, TermId = term.Id, SectionCode = "01", Capacity = 30, StaffFacultyId = t1.Id };
+        var sec102 = new CourseSection { CourseId = c2.Id, TermId = term.Id, SectionCode = "01", Capacity = 2, StaffFacultyId = t2.Id };
+        db.CourseSections.AddRange(sec101, sec102);
+        db.CoursePrerequisites.Add(new CoursePrerequisite { CourseId = c2.Id, RequiresCourseId = c1.Id });
+        // Grace (student 3) has an outstanding-fees hold -> registration is blocked until released
+        db.RegistrationHolds.Add(new RegistrationHold { StudentId = students[2].Id, Type = HoldType.Financial, Reason = "Outstanding tuition balance", PlacedBy = "finance.office" });
+        await db.SaveChangesAsync(ct);
+
+        // Link the existing CS101 enrolments to its section and mark them Completed (so CS101 can
+        // satisfy the CS102 prerequisite); put the CS102 enrolment on its section as Registered.
+        foreach (var e in await db.Enrollments.Where(e => e.CourseId == c1.Id && e.TermId == term.Id).ToListAsync(ct))
+        { e.CourseSectionId = sec101.Id; e.Status = EnrollmentStatus.Completed; }
+        foreach (var e in await db.Enrollments.Where(e => e.CourseId == c2.Id && e.TermId == term.Id).ToListAsync(ct))
+        { e.CourseSectionId = sec102.Id; e.Status = EnrollmentStatus.Registered; }
+
         await db.SaveChangesAsync(ct);
     }
 }
