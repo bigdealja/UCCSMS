@@ -20,6 +20,7 @@ public static class Permissions
         ("documents.read", "View documents"), ("documents.write", "Upload documents"),
         ("cases.read", "View cases"), ("cases.create", "Raise cases"), ("cases.approve", "Approve cases"),
         ("reports.read", "View reports/KPIs"), ("assistant.use", "Use the assistant"),
+        ("portal.use", "Use the student self-service portal"),
         ("pdf.generate", "Generate PDFs"), ("admin.manage", "Manage roles & users"),
         ("audit.read", "View the audit log"),
         ("examiners.manage", "Manage external examiners"),
@@ -50,7 +51,7 @@ public static class Permissions
         ["Lecturer"] = new[] { "grades.read","grades.import","grades.change.propose","cases.read","cases.create","assistant.use","attendance.read","attendance.manage","timetable.read","notices.read","students.read","staff.read" },
         ["Dean"] = new[] { "grades.change.approve","cases.approve","reports.read","students.read","examiners.manage","curriculum.read","curriculum.manage" },
         ["FinanceOfficer"] = new[] { "finance.read","finance.post","students.read","reports.read","payroll.manage","billing.read","billing.manage" },
-        ["Student"] = new[] { "assistant.use","notices.read","timetable.read","attendance.read","registration.read","registration.write","billing.read","curriculum.read" },
+        ["Student"] = new[] { "assistant.use","notices.read","timetable.read","attendance.read","registration.read","registration.write","billing.read","curriculum.read","portal.use" },
         ["Teacher"] = new[] { "students.read","grades.read","grades.import","grades.change.propose","attendance.read","attendance.manage","timetable.read","notices.read","cases.read","cases.create","assistant.use","staff.read","registration.read" },
         ["Auditor"] = new[] { "students.read","admissions.read","grades.read","finance.read","documents.read","cases.read","reports.read","audit.read" },
     };

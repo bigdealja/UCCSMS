@@ -30,6 +30,7 @@ import TimetablePage from './pages/TimetablePage'
 import RegistrationPage from './pages/RegistrationPage'
 import BillingPage from './pages/BillingPage'
 import DegreeAuditPage from './pages/DegreeAuditPage'
+import StudentPortalPage from './pages/StudentPortalPage'
 import NoticesPage from './pages/NoticesPage'
 import TeachersPage from './pages/TeachersPage'
 import './index.css'
@@ -52,6 +53,7 @@ function Shell() {
         <nav>
           <div className="nav-section">Main</div>
           <NavLink to="/" end>Dashboard</NavLink>
+          <NavLink to="/portal">My Portal</NavLink>
           <div className="nav-section">Admissions &amp; Students</div>
           <NavLink to="/admissions">Admissions &amp; CRM</NavLink>
           <NavLink to="/students">Students</NavLink>
@@ -97,6 +99,7 @@ function Shell() {
       <main className="content">
         <Routes>
           <Route path="/" element={<DashboardPage />} />
+          <Route path="/portal" element={<StudentPortalPage />} />
           <Route path="/admissions" element={<AdmissionsPage />} />
           <Route path="/students" element={<StudentsPage />} />
           <Route path="/students/new" element={<StudentForm />} />

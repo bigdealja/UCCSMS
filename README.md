@@ -121,6 +121,7 @@ Then put your TLS certificate in `deploy/certs/` and enable the `443` server blo
 | **Course registration** ✅ | Course **sections** (capacity, instructor, open/closed), **prerequisites**, **registration holds** (financial/academic/…), student **add/drop** with capacity + automatic **wait-listing** and promotion |
 | **Billing & student accounts** ✅ | **Invoices** (issue posts to the ledger), **payments**, **scholarships/aid/sponsor** credits, **instalment plans**, **late fees**, and **automatic financial holds** when an account is overdue (auto-released when cleared) — closes the loop with registration |
 | **Curriculum & degree audit** ✅ | Programme **requirement groups** (all-of / credits-from), and a **degree audit** that measures a student's completed courses against them — per-group progress, what's left, and an eligible-to-graduate verdict |
+| **Student self-service portal** ✅ | A student-facing dashboard — my schedule, grades, account balance + invoices (pay online), degree progress, holds, and notices — with **self-registration/drop** and online payment for one's own record |
 | **Exam-work payments (HR)** ✅ | Dated rate tables, work claims computed from rates, second-person approval, pluggable HR/payroll export |
 | **Data migration toolkit** ✅ | Staged, idempotent Aeorion→new migration (SQL or CSV source): academic spine + finance ledger + admissions (leads/applications), reconciliation report, dry-run — see MIGRATION.md |
 | **Student services** ✅ | Housing (assign/check-in/out), sports participation, chapel attendance + attendance-rate summary, confidential health visits (own permission, audit-logged) |
@@ -564,6 +565,24 @@ university needs (API under `/api/registration/*`, React **Registration** page u
 Permissions: `registration.read` (view), `registration.write` (add/drop — students self-serve),
 `registration.manage` (sections, prerequisites, holds). This replaces the former "Registration —
 coming soon" placeholder.
+
+## Student self-service portal
+
+The student-facing side (API under `/api/portal/*`, React **My Portal** page), aggregating the
+other modules into one dashboard a student sees for themselves:
+
+- `GET /api/portal/me` resolves the signed-in student (by student number) and returns their portal;
+  `GET /api/portal/{id}` serves a specific student (staff/advisors, and the demo admin's
+  *view-as-student* selector).
+- The view: profile, **account balance + holds** (with a blocking banner), **credits earned /
+  required** and **graduation eligibility**, **my schedule** for the active term, **open sections to
+  register**, **my grades**, **my invoices**, and **student notices**.
+- Self-service actions: `…/register` and `…/drop` (course add/drop, subject to the same holds,
+  prerequisites, capacity and wait-listing as staff registration) and `…/pay` (pay an invoice online —
+  which, when it clears an overdue account, auto-releases the financial hold and unblocks registration).
+
+Permission `portal.use` (Student, Admin). Per-user login is enforced in production via Keycloak; the
+demo signs in as Administrator and offers a *view-as-student* selector.
 
 ## Curriculum & degree audit
 
