@@ -113,6 +113,31 @@ public static class SeedData
         foreach (var e in await db.Enrollments.Where(e => e.CourseId == c2.Id && e.TermId == term.Id).ToListAsync(ct))
         { e.CourseSectionId = sec102.Id; e.Status = EnrollmentStatus.Registered; }
 
+        // Billing: an issued, overdue invoice for Linus (triggers an AUTO financial hold), a
+        // scholarship credit for Alan, and an instalment plan for Linus.
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var inv = new Invoice
+        {
+            Number = "INV-2026-000001", StudentId = students[3].Id, TermId = term.Id,
+            DueDate = today.AddDays(-7), IssuedUtc = DateTimeOffset.UtcNow.AddDays(-30), Status = InvoiceStatus.Issued,
+            Lines = { new InvoiceLine { Description = "Tuition", Amount = 150000m, FeeTypeId = fee.Id },
+                      new InvoiceLine { Description = "Lab fee", Amount = 5000m } }
+        };
+        db.Invoices.Add(inv);
+        db.FinancialTransactions.Add(new FinancialTransaction { StudentId = students[3].Id, FeeTypeId = fee.Id, Type = TransactionType.Charge, Amount = 155000m, Description = "Invoice INV-2026-000001", PostedUtc = DateTimeOffset.UtcNow.AddDays(-30) });
+        db.RegistrationHolds.Add(new RegistrationHold { StudentId = students[3].Id, Type = HoldType.Financial, Reason = "AUTO: overdue student account", PlacedBy = "billing.system" });
+
+        db.ScholarshipAwards.Add(new ScholarshipAward { StudentId = students[1].Id, Name = "Dean's Merit Award", Sponsor = "UCC Foundation", Amount = 50000m, TermId = term.Id, AppliedUtc = DateTimeOffset.UtcNow });
+        db.FinancialTransactions.Add(new FinancialTransaction { StudentId = students[1].Id, Type = TransactionType.Payment, Amount = -50000m, Method = PaymentMethod.Scholarship, Reference = "Dean's Merit Award", Description = "Scholarship/aid: Dean's Merit Award", PostedUtc = DateTimeOffset.UtcNow });
+
+        db.PaymentPlans.Add(new PaymentPlan
+        {
+            StudentId = students[3].Id, TermId = term.Id, TotalAmount = 60000m, Status = PlanStatus.Active,
+            Installments = { new Installment { Seq = 1, DueDate = today.AddDays(-1), Amount = 20000m },
+                             new Installment { Seq = 2, DueDate = today.AddDays(29), Amount = 20000m },
+                             new Installment { Seq = 3, DueDate = today.AddDays(59), Amount = 20000m } }
+        });
+
         await db.SaveChangesAsync(ct);
     }
 }

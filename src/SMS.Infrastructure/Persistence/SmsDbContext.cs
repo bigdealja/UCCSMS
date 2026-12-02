@@ -72,6 +72,11 @@ public class SmsDbContext : DbContext
     public DbSet<CourseSection> CourseSections => Set<CourseSection>();
     public DbSet<CoursePrerequisite> CoursePrerequisites => Set<CoursePrerequisite>();
     public DbSet<RegistrationHold> RegistrationHolds => Set<RegistrationHold>();
+    public DbSet<Invoice> Invoices => Set<Invoice>();
+    public DbSet<InvoiceLine> InvoiceLines => Set<InvoiceLine>();
+    public DbSet<ScholarshipAward> ScholarshipAwards => Set<ScholarshipAward>();
+    public DbSet<PaymentPlan> PaymentPlans => Set<PaymentPlan>();
+    public DbSet<Installment> Installments => Set<Installment>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -174,6 +179,22 @@ public class SmsDbContext : DbContext
         b.Entity<CourseSection>().HasQueryFilter(x => !x.IsDeleted);
         b.Entity<CoursePrerequisite>().HasQueryFilter(x => !x.IsDeleted);
         b.Entity<RegistrationHold>().HasQueryFilter(x => !x.IsDeleted);
+        b.Entity<Invoice>().HasQueryFilter(x => !x.IsDeleted);
+        b.Entity<InvoiceLine>().HasQueryFilter(x => !x.IsDeleted);
+        b.Entity<ScholarshipAward>().HasQueryFilter(x => !x.IsDeleted);
+        b.Entity<PaymentPlan>().HasQueryFilter(x => !x.IsDeleted);
+        b.Entity<Installment>().HasQueryFilter(x => !x.IsDeleted);
+        b.Entity<Invoice>().HasIndex(x => new { x.StudentId, x.Status });
+        b.Entity<Invoice>().HasIndex(x => x.Number).IsUnique();
+        b.Entity<InvoiceLine>().HasIndex(x => x.InvoiceId);
+        b.Entity<ScholarshipAward>().HasIndex(x => x.StudentId);
+        b.Entity<PaymentPlan>().HasIndex(x => x.StudentId);
+        b.Entity<Installment>().HasIndex(x => new { x.PaymentPlanId, x.Seq });
+        b.Entity<Invoice>().Property(x => x.AmountPaid).HasPrecision(18, 2);
+        b.Entity<InvoiceLine>().Property(x => x.Amount).HasPrecision(18, 2);
+        b.Entity<ScholarshipAward>().Property(x => x.Amount).HasPrecision(18, 2);
+        b.Entity<PaymentPlan>().Property(x => x.TotalAmount).HasPrecision(18, 2);
+        b.Entity<Installment>().Property(x => x.Amount).HasPrecision(18, 2);
         b.Entity<PayRate>().HasIndex(x => new { x.WorkType, x.EffectiveFrom });
         b.Entity<WorkClaim>().HasIndex(x => x.Status);
         b.Entity<HousingAssignment>().HasIndex(x => x.StudentId);

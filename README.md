@@ -119,6 +119,7 @@ Then put your TLS certificate in `deploy/certs/` and enable the `443` server blo
 | **Assessment operations register** ✅ | One record per sitting; milestones drive auto stage + status (ready/at-risk/overdue/blocked/complete) + needs-attention view |
 | **Advisement & graduation** ✅ | Programme progress (credits earned/required, GPA, outstanding/failed courses) + graduation-eligibility verdict |
 | **Course registration** ✅ | Course **sections** (capacity, instructor, open/closed), **prerequisites**, **registration holds** (financial/academic/…), student **add/drop** with capacity + automatic **wait-listing** and promotion |
+| **Billing & student accounts** ✅ | **Invoices** (issue posts to the ledger), **payments**, **scholarships/aid/sponsor** credits, **instalment plans**, **late fees**, and **automatic financial holds** when an account is overdue (auto-released when cleared) — closes the loop with registration |
 | **Exam-work payments (HR)** ✅ | Dated rate tables, work claims computed from rates, second-person approval, pluggable HR/payroll export |
 | **Data migration toolkit** ✅ | Staged, idempotent Aeorion→new migration (SQL or CSV source): academic spine + finance ledger + admissions (leads/applications), reconciliation report, dry-run — see MIGRATION.md |
 | **Student services** ✅ | Housing (assign/check-in/out), sports participation, chapel attendance + attendance-rate summary, confidential health visits (own permission, audit-logged) |
@@ -562,6 +563,26 @@ university needs (API under `/api/registration/*`, React **Registration** page u
 Permissions: `registration.read` (view), `registration.write` (add/drop — students self-serve),
 `registration.manage` (sections, prerequisites, holds). This replaces the former "Registration —
 coming soon" placeholder.
+
+## Billing & student accounts
+
+Student financial accounts on top of the finance ledger (API under `/api/billing/*`, React
+**Student Accounts** page under *Student Services*):
+
+- **Invoices** — `POST /api/billing/invoices` then `…/{id}/issue` (posts the total to the ledger);
+  `…/{id}/pay` records a payment and moves the invoice Draft → Issued → PartlyPaid → Paid, or Overdue
+  past the due date.
+- **Scholarships / aid / sponsors** — `POST /api/billing/scholarships` credits the account.
+- **Instalment plans** — `POST /api/billing/plans` splits a balance into dated instalments;
+  `…/installments/{id}/pay` posts each payment and completes the plan when all are paid.
+- **Late fees** — `POST /api/billing/late-fee`.
+- **Automatic financial holds** — every billing action re-evaluates the account: an overdue invoice or
+  instalment places an `AUTO` **financial registration hold** (which blocks course registration), and
+  it is **released automatically** when the account is brought current. `…/evaluate-holds` re-checks
+  on demand. `GET /api/billing/students/{id}/account` returns the whole picture (balance, invoices,
+  scholarships, plans, holds).
+
+Permissions: `billing.read` (view — students see their own), `billing.manage` (Finance Officer/Admin).
 
 ## School operations (attendance, timetable, notices, teachers)
 

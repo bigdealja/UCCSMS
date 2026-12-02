@@ -28,6 +28,7 @@ import GradeGovernancePage from './pages/GradeGovernancePage'
 import AttendancePage from './pages/AttendancePage'
 import TimetablePage from './pages/TimetablePage'
 import RegistrationPage from './pages/RegistrationPage'
+import BillingPage from './pages/BillingPage'
 import NoticesPage from './pages/NoticesPage'
 import TeachersPage from './pages/TeachersPage'
 import './index.css'
@@ -74,6 +75,7 @@ function Shell() {
           <NavLink to="/documents">Documents</NavLink>
           <NavLink to="/cases">Cases</NavLink>
           <NavLink to="/finance">Finance</NavLink>
+          <NavLink to="/billing">Student Accounts</NavLink>
           <NavLink to="/payroll">Exam-Work Pay</NavLink>
           <div className="nav-section">People &amp; Comms</div>
           <NavLink to="/teachers">Teachers &amp; Staff</NavLink>
@@ -117,6 +119,7 @@ function Shell() {
           <Route path="/documents" element={<DocumentsPage />} />
           <Route path="/student-services" element={<StudentServicesPage />} />
           <Route path="/finance" element={<FinancePage />} />
+          <Route path="/billing" element={<BillingPage />} />
           <Route path="/payroll" element={<PayrollPage />} />
           <Route path="/timetable" element={<TimetablePage />} />
           <Route path="/attendance" element={<AttendancePage />} />
