@@ -120,6 +120,7 @@ Then put your TLS certificate in `deploy/certs/` and enable the `443` server blo
 | **Advisement & graduation** ✅ | Programme progress (credits earned/required, GPA, outstanding/failed courses) + graduation-eligibility verdict |
 | **Course registration** ✅ | Course **sections** (capacity, instructor, open/closed), **prerequisites**, **registration holds** (financial/academic/…), student **add/drop** with capacity + automatic **wait-listing** and promotion |
 | **Billing & student accounts** ✅ | **Invoices** (issue posts to the ledger), **payments**, **scholarships/aid/sponsor** credits, **instalment plans**, **late fees**, and **automatic financial holds** when an account is overdue (auto-released when cleared) — closes the loop with registration |
+| **Curriculum & degree audit** ✅ | Programme **requirement groups** (all-of / credits-from), and a **degree audit** that measures a student's completed courses against them — per-group progress, what's left, and an eligible-to-graduate verdict |
 | **Exam-work payments (HR)** ✅ | Dated rate tables, work claims computed from rates, second-person approval, pluggable HR/payroll export |
 | **Data migration toolkit** ✅ | Staged, idempotent Aeorion→new migration (SQL or CSV source): academic spine + finance ledger + admissions (leads/applications), reconciliation report, dry-run — see MIGRATION.md |
 | **Student services** ✅ | Housing (assign/check-in/out), sports participation, chapel attendance + attendance-rate summary, confidential health visits (own permission, audit-logged) |
@@ -563,6 +564,21 @@ university needs (API under `/api/registration/*`, React **Registration** page u
 Permissions: `registration.read` (view), `registration.write` (add/drop — students self-serve),
 `registration.manage` (sections, prerequisites, holds). This replaces the former "Registration —
 coming soon" placeholder.
+
+## Curriculum & degree audit
+
+Structured programme requirements and a "what's left to graduate" audit (API under
+`/api/degree-audit/*`, React **Degree Audit** page under *Academics*):
+
+- **Requirement groups** — `POST /api/degree-audit/requirements` defines a group on a programme:
+  **AllOf** (every listed course required) or **CreditsFrom** (N credits from a pool, e.g. electives).
+- **Audit** — `GET /api/degree-audit/students/{id}` measures the student's **Completed** courses against
+  their programme's groups: per-group credits done vs required, which courses are done and which
+  **remain**, overall credits, whether **all requirements are met**, and an **eligible-to-graduate**
+  verdict. (Complements the Advisement page's GPA/graduation check with the detailed curriculum
+  breakdown.)
+
+Permissions: `curriculum.read` (view) / `curriculum.manage` (edit requirements; Registrar, Dean, Admin).
 
 ## Billing & student accounts
 

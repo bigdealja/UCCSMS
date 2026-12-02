@@ -138,6 +138,13 @@ public static class SeedData
                              new Installment { Seq = 3, DueDate = today.AddDays(59), Amount = 20000m } }
         });
 
+        // Curriculum: a Core requirement group (both CS courses) for the BSc programme.
+        db.ProgramRequirements.Add(new ProgramRequirement
+        {
+            ProgrammeId = prog.Id, Name = "Core Courses", Kind = RequirementKind.AllOf, CreditsRequired = 6,
+            Courses = { new RequirementCourse { CourseId = c1.Id }, new RequirementCourse { CourseId = c2.Id } }
+        });
+
         await db.SaveChangesAsync(ct);
     }
 }

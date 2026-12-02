@@ -29,6 +29,7 @@ import AttendancePage from './pages/AttendancePage'
 import TimetablePage from './pages/TimetablePage'
 import RegistrationPage from './pages/RegistrationPage'
 import BillingPage from './pages/BillingPage'
+import DegreeAuditPage from './pages/DegreeAuditPage'
 import NoticesPage from './pages/NoticesPage'
 import TeachersPage from './pages/TeachersPage'
 import './index.css'
@@ -55,6 +56,7 @@ function Shell() {
           <NavLink to="/admissions">Admissions &amp; CRM</NavLink>
           <NavLink to="/students">Students</NavLink>
           <NavLink to="/advisement">Advisement</NavLink>
+          <NavLink to="/degree-audit">Degree Audit</NavLink>
           <div className="nav-section">Academics</div>
           <NavLink to="/gradebook">Gradebook</NavLink>
           <NavLink to="/grade-import">Grade Import</NavLink>
@@ -100,6 +102,7 @@ function Shell() {
           <Route path="/students/new" element={<StudentForm />} />
           <Route path="/students/:id/edit" element={<StudentForm />} />
           <Route path="/advisement" element={<AdvisementPage />} />
+          <Route path="/degree-audit" element={<DegreeAuditPage />} />
           <Route path="/gradebook" element={<GradebookPage />} />
           <Route path="/grade-import" element={<GradeImportPage />} />
           <Route path="/registration" element={<RegistrationPage />} />

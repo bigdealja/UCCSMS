@@ -77,6 +77,8 @@ public class SmsDbContext : DbContext
     public DbSet<ScholarshipAward> ScholarshipAwards => Set<ScholarshipAward>();
     public DbSet<PaymentPlan> PaymentPlans => Set<PaymentPlan>();
     public DbSet<Installment> Installments => Set<Installment>();
+    public DbSet<ProgramRequirement> ProgramRequirements => Set<ProgramRequirement>();
+    public DbSet<RequirementCourse> RequirementCourses => Set<RequirementCourse>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -184,6 +186,11 @@ public class SmsDbContext : DbContext
         b.Entity<ScholarshipAward>().HasQueryFilter(x => !x.IsDeleted);
         b.Entity<PaymentPlan>().HasQueryFilter(x => !x.IsDeleted);
         b.Entity<Installment>().HasQueryFilter(x => !x.IsDeleted);
+        b.Entity<ProgramRequirement>().HasQueryFilter(x => !x.IsDeleted);
+        b.Entity<RequirementCourse>().HasQueryFilter(x => !x.IsDeleted);
+        b.Entity<ProgramRequirement>().HasIndex(x => x.ProgrammeId);
+        b.Entity<RequirementCourse>().HasIndex(x => new { x.ProgramRequirementId, x.CourseId }).IsUnique();
+        b.Entity<RequirementCourse>().HasOne(x => x.Course).WithMany().HasForeignKey(x => x.CourseId).OnDelete(DeleteBehavior.Restrict);
         b.Entity<Invoice>().HasIndex(x => new { x.StudentId, x.Status });
         b.Entity<Invoice>().HasIndex(x => x.Number).IsUnique();
         b.Entity<InvoiceLine>().HasIndex(x => x.InvoiceId);
