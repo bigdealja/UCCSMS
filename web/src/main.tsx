@@ -31,6 +31,7 @@ import RegistrationPage from './pages/RegistrationPage'
 import BillingPage from './pages/BillingPage'
 import DegreeAuditPage from './pages/DegreeAuditPage'
 import TranscriptPage from './pages/TranscriptPage'
+import CalendarPage from './pages/CalendarPage'
 import StudentPortalPage from './pages/StudentPortalPage'
 import NoticesPage from './pages/NoticesPage'
 import TeachersPage from './pages/TeachersPage'
@@ -68,6 +69,7 @@ function Shell() {
           <NavLink to="/grading">Grade Schemes</NavLink>
           <NavLink to="/grade-governance">Grade Governance</NavLink>
           <NavLink to="/timetable">Timetable</NavLink>
+          <NavLink to="/calendar">Academic Calendar</NavLink>
           <NavLink to="/attendance">Attendance</NavLink>
           <div className="nav-section">Examinations</div>
           <NavLink to="/exams">Examinations</NavLink>
@@ -131,6 +133,7 @@ function Shell() {
           <Route path="/billing" element={<BillingPage />} />
           <Route path="/payroll" element={<PayrollPage />} />
           <Route path="/timetable" element={<TimetablePage />} />
+          <Route path="/calendar" element={<CalendarPage />} />
           <Route path="/attendance" element={<AttendancePage />} />
           <Route path="/teachers" element={<TeachersPage />} />
           <Route path="/notices" element={<NoticesPage />} />

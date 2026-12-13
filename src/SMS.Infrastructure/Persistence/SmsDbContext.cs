@@ -79,6 +79,7 @@ public class SmsDbContext : DbContext
     public DbSet<Installment> Installments => Set<Installment>();
     public DbSet<ProgramRequirement> ProgramRequirements => Set<ProgramRequirement>();
     public DbSet<RequirementCourse> RequirementCourses => Set<RequirementCourse>();
+    public DbSet<AcademicCalendarEvent> AcademicCalendarEvents => Set<AcademicCalendarEvent>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -188,6 +189,8 @@ public class SmsDbContext : DbContext
         b.Entity<Installment>().HasQueryFilter(x => !x.IsDeleted);
         b.Entity<ProgramRequirement>().HasQueryFilter(x => !x.IsDeleted);
         b.Entity<RequirementCourse>().HasQueryFilter(x => !x.IsDeleted);
+        b.Entity<AcademicCalendarEvent>().HasQueryFilter(x => !x.IsDeleted);
+        b.Entity<AcademicCalendarEvent>().HasIndex(x => new { x.TermId, x.Type, x.StartDate });
         b.Entity<ProgramRequirement>().HasIndex(x => x.ProgrammeId);
         b.Entity<RequirementCourse>().HasIndex(x => new { x.ProgramRequirementId, x.CourseId }).IsUnique();
         b.Entity<RequirementCourse>().HasOne(x => x.Course).WithMany().HasForeignKey(x => x.CourseId).OnDelete(DeleteBehavior.Restrict);

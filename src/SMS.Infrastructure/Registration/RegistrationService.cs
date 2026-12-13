@@ -15,7 +15,8 @@ public record RosterRow(int StudentId, string StudentNumber, string Name, string
 public class RegistrationService
 {
     private readonly SmsDbContext _db;
-    public RegistrationService(SmsDbContext db) => _db = db;
+    private readonly SMS.Infrastructure.Calendar.AcademicCalendarService _cal;
+    public RegistrationService(SmsDbContext db, SMS.Infrastructure.Calendar.AcademicCalendarService cal) { _db = db; _cal = cal; }
 
     // ---- Sections ----
     public async Task<CourseSection> AddSectionAsync(int courseId, int termId, string sectionCode, int capacity, int? staffFacultyId, CancellationToken ct = default)
@@ -84,6 +85,10 @@ public class RegistrationService
         if (sec is null) return new(false, null, "Section not found.");
         if (!sec.IsOpen) return new(false, null, "Section is closed for registration.");
 
+        // Registration must be within the term's add/drop window (if a deadline is configured).
+        var window = await _cal.WindowAsync(sec.TermId, ct);
+        if (!window.RegistrationOpen) return new(false, null, $"The add/drop window closed on {window.AddDropDeadline:yyyy-MM-dd}.");
+
         // 1) Holds block registration
         var holds = await _db.RegistrationHolds.AsNoTracking().Where(h => h.StudentId == studentId && h.Active).ToListAsync(ct);
         if (holds.Count > 0)
@@ -126,11 +131,21 @@ public class RegistrationService
         var e = await _db.Enrollments.FirstOrDefaultAsync(x => x.StudentId == studentId && x.CourseSectionId == sectionId
             && (x.Status == EnrollmentStatus.Registered || x.Status == EnrollmentStatus.Waitlisted), ct);
         if (e is null) return new(false, null, "No active registration in this section.");
+
+        // Within add/drop -> a plain Drop; after add/drop but within the withdrawal window -> a
+        // Withdrawal (W); after the withdrawal deadline -> blocked.
+        var window = await _cal.WindowAsync(e.TermId, ct);
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        bool afterAddDrop = window.AddDropDeadline is not null && today > window.AddDropDeadline.Value;
+        if (afterAddDrop && !window.WithdrawalOpen)
+            return new(false, null, $"The withdrawal deadline passed on {window.WithdrawalDeadline:yyyy-MM-dd}.");
+
         bool freesSeat = e.Status == EnrollmentStatus.Registered;
-        e.Status = EnrollmentStatus.Dropped; e.CourseSectionId = null;
+        e.Status = afterAddDrop ? EnrollmentStatus.Withdrawn : EnrollmentStatus.Dropped;
+        e.CourseSectionId = null;
         await _db.SaveChangesAsync(ct);
         if (freesSeat) await PromoteWaitlistAsync(sectionId, ct);
-        return new(true, EnrollmentStatus.Dropped, "Dropped.");
+        return new(true, e.Status, afterAddDrop ? "Withdrawn (after the add/drop deadline)." : "Dropped.");
     }
 
     /// <summary>When a seat frees up, promote the earliest wait-listed student to Registered.</summary>

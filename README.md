@@ -123,6 +123,7 @@ Then put your TLS certificate in `deploy/certs/` and enable the `443` server blo
 | **Curriculum & degree audit** ✅ | Programme **requirement groups** (all-of / credits-from), and a **degree audit** that measures a student's completed courses against them — per-group progress, what's left, and an eligible-to-graduate verdict |
 | **Student self-service portal** ✅ | A student-facing dashboard — my schedule, grades, account balance + invoices (pay online), degree progress, holds, and notices — with **self-registration/drop** and online payment for one's own record |
 | **Transcripts & academic standing** ✅ | Term-grouped transcript with **term GPA, cumulative GPA** and credits, derived **academic standing** (Good Standing / Dean's List / Probation / Suspension), an eligibility verdict, and an official **PDF** |
+| **Academic calendar** ✅ | Dated term events (start/end, add/drop & withdrawal deadlines, exam period, holidays) that **enforce** registration and withdrawal windows — a drop after add/drop becomes a withdrawal (W); after the withdrawal deadline it's blocked |
 | **Exam-work payments (HR)** ✅ | Dated rate tables, work claims computed from rates, second-person approval, pluggable HR/payroll export |
 | **Data migration toolkit** ✅ | Staged, idempotent Aeorion→new migration (SQL or CSV source): academic spine + finance ledger + admissions (leads/applications), reconciliation report, dry-run — see MIGRATION.md |
 | **Student services** ✅ | Housing (assign/check-in/out), sports participation, chapel attendance + attendance-rate summary, confidential health visits (own permission, audit-logged) |
@@ -566,6 +567,22 @@ university needs (API under `/api/registration/*`, React **Registration** page u
 Permissions: `registration.read` (view), `registration.write` (add/drop — students self-serve),
 `registration.manage` (sections, prerequisites, holds). This replaces the former "Registration —
 coming soon" placeholder.
+
+## Academic calendar
+
+Dated term events, and the deadlines that actually gate registration (API under `/api/calendar/*`,
+React **Academic Calendar** page):
+
+- **Events** — `GET/POST/DELETE /api/calendar` manage a term's calendar: term start/end, **add/drop
+  deadline**, **withdrawal deadline**, exam period, holidays, or other events.
+- **Window** — `GET /api/calendar/window/{termId}` reports whether registration (add/drop) and
+  withdrawal are currently open, with the deadlines.
+- **Enforcement** — the registration workflow consults the calendar: registering after the add/drop
+  deadline is blocked; a drop **after** add/drop but **within** the withdrawal window is recorded as a
+  **Withdrawal (W)** instead of a drop; a drop after the withdrawal deadline is blocked. A term with no
+  configured deadline is unrestricted (back-compatible).
+
+Permission `calendar.read` (all staff + students) / `calendar.manage` (Registrar, Dean, Admin).
 
 ## Transcripts & academic standing
 

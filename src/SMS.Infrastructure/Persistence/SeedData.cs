@@ -145,6 +145,17 @@ public static class SeedData
             Courses = { new RequirementCourse { CourseId = c1.Id }, new RequirementCourse { CourseId = c2.Id } }
         });
 
+        // Academic calendar for the active term. Deadlines are set relative to "now" so the demo's
+        // registration stays open while still exercising the add/drop and withdrawal windows.
+        var now = DateOnly.FromDateTime(DateTime.UtcNow);
+        db.AcademicCalendarEvents.AddRange(
+            new AcademicCalendarEvent { TermId = term.Id, Name = "Semester begins", Type = CalendarEventType.TermStart, StartDate = term.StartDate },
+            new AcademicCalendarEvent { TermId = term.Id, Name = "Add/drop deadline", Type = CalendarEventType.AddDropDeadline, StartDate = now.AddDays(14) },
+            new AcademicCalendarEvent { TermId = term.Id, Name = "Course withdrawal deadline", Type = CalendarEventType.WithdrawalDeadline, StartDate = now.AddDays(45) },
+            new AcademicCalendarEvent { TermId = term.Id, Name = "Examination period", Type = CalendarEventType.ExamStart, StartDate = now.AddDays(50), EndDate = now.AddDays(60) },
+            new AcademicCalendarEvent { TermId = term.Id, Name = "Public holiday", Type = CalendarEventType.Holiday, StartDate = now.AddDays(20) },
+            new AcademicCalendarEvent { TermId = term.Id, Name = "Semester ends", Type = CalendarEventType.TermEnd, StartDate = term.EndDate });
+
         await db.SaveChangesAsync(ct);
     }
 }

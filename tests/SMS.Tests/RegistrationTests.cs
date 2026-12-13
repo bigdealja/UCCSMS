@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using SMS.Infrastructure.Calendar;
 using SMS.Domain.Entities;
 using SMS.Domain.Enums;
 using SMS.Infrastructure.Persistence;
@@ -28,7 +29,7 @@ public class RegistrationTests
     public async Task Capacity_full_waitlists_then_drop_promotes_next()
     {
         using var db = NewDb(); var (_, term, c1, _, studs) = await Seed(db, 3);
-        var svc = new RegistrationService(db);
+        var svc = new RegistrationService(db, new AcademicCalendarService(db));
         var sec = await svc.AddSectionAsync(c1.Id, term.Id, "01", capacity: 1, staffFacultyId: null);
 
         var r1 = await svc.RegisterAsync(studs[0].Id, sec.Id);
@@ -47,7 +48,7 @@ public class RegistrationTests
     public async Task Active_hold_blocks_registration_until_released()
     {
         using var db = NewDb(); var (_, term, c1, _, studs) = await Seed(db, 1);
-        var svc = new RegistrationService(db);
+        var svc = new RegistrationService(db, new AcademicCalendarService(db));
         var sec = await svc.AddSectionAsync(c1.Id, term.Id, "01", 30, null);
         var hold = await svc.PlaceHoldAsync(studs[0].Id, HoldType.Financial, "Owes fees", "fin");
 
@@ -64,7 +65,7 @@ public class RegistrationTests
     public async Task Prerequisite_must_be_completed()
     {
         using var db = NewDb(); var (_, term, c1, c2, studs) = await Seed(db, 1);
-        var svc = new RegistrationService(db);
+        var svc = new RegistrationService(db, new AcademicCalendarService(db));
         await svc.AddPrerequisiteAsync(c2.Id, c1.Id);                  // CS102 needs CS101
         var sec2 = await svc.AddSectionAsync(c2.Id, term.Id, "01", 30, null);
 
@@ -83,7 +84,7 @@ public class RegistrationTests
     public async Task Cannot_register_twice_for_same_course_in_a_term()
     {
         using var db = NewDb(); var (_, term, c1, _, studs) = await Seed(db, 1);
-        var svc = new RegistrationService(db);
+        var svc = new RegistrationService(db, new AcademicCalendarService(db));
         var a = await svc.AddSectionAsync(c1.Id, term.Id, "01", 30, null);
         var b = await svc.AddSectionAsync(c1.Id, term.Id, "02", 30, null);
         Assert.True((await svc.RegisterAsync(studs[0].Id, a.Id)).Success);

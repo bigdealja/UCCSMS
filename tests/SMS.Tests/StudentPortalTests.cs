@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using SMS.Infrastructure.Calendar;
 using SMS.Domain.Entities;
 using SMS.Domain.Enums;
 using SMS.Infrastructure.Accounting;
@@ -19,7 +20,7 @@ public class StudentPortalTests
     static StudentPortalService NewSvc(SmsDbContext db)
     {
         var finance = new FinanceService(db, new NullAccountingProvider());
-        return new StudentPortalService(db, new RegistrationService(db), new BillingService(db, finance), new DegreeAuditService(db), new NoticeService(db));
+        return new StudentPortalService(db, new RegistrationService(db, new AcademicCalendarService(db)), new BillingService(db, finance), new DegreeAuditService(db), new NoticeService(db));
     }
 
     [Fact]
@@ -38,7 +39,7 @@ public class StudentPortalTests
         await db.SaveChangesAsync();
 
         var svc = NewSvc(db);
-        var sec = await new RegistrationService(db).AddSectionAsync(c2.Id, term.Id, "01", 30, null);
+        var sec = await new RegistrationService(db, new AcademicCalendarService(db)).AddSectionAsync(c2.Id, term.Id, "01", 30, null);
 
         // resolve "me" by student number
         Assert.Equal(s.Id, await svc.ResolveStudentIdAsync("S0001"));
