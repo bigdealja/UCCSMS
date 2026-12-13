@@ -124,6 +124,7 @@ Then put your TLS certificate in `deploy/certs/` and enable the `443` server blo
 | **Student self-service portal** ✅ | A student-facing dashboard — my schedule, grades, account balance + invoices (pay online), degree progress, holds, and notices — with **self-registration/drop** and online payment for one's own record |
 | **Transcripts & academic standing** ✅ | Term-grouped transcript with **term GPA, cumulative GPA** and credits, derived **academic standing** (Good Standing / Dean's List / Probation / Suspension), an eligibility verdict, and an official **PDF** |
 | **Academic calendar** ✅ | Dated term events (start/end, add/drop & withdrawal deadlines, exam period, holidays) that **enforce** registration and withdrawal windows — a drop after add/drop becomes a withdrawal (W); after the withdrawal deadline it's blocked |
+| **Faculty workload & assignment** ✅ | Assign instructors to sections and see each instructor's **teaching load** per term (sections, credits, students, weekly contact hours) with an **overload** flag against a credit cap |
 | **Exam-work payments (HR)** ✅ | Dated rate tables, work claims computed from rates, second-person approval, pluggable HR/payroll export |
 | **Data migration toolkit** ✅ | Staged, idempotent Aeorion→new migration (SQL or CSV source): academic spine + finance ledger + admissions (leads/applications), reconciliation report, dry-run — see MIGRATION.md |
 | **Student services** ✅ | Housing (assign/check-in/out), sports participation, chapel attendance + attendance-rate summary, confidential health visits (own permission, audit-logged) |
@@ -567,6 +568,20 @@ university needs (API under `/api/registration/*`, React **Registration** page u
 Permissions: `registration.read` (view), `registration.write` (add/drop — students self-serve),
 `registration.manage` (sections, prerequisites, holds). This replaces the former "Registration —
 coming soon" placeholder.
+
+## Faculty workload & section assignment
+
+Teaching assignments and load, built on course sections + the staff directory (API under
+`/api/faculty/*`, React **Faculty Workload** page):
+
+- **Assign** — `POST /api/faculty/assign` sets (or clears) a section's instructor; the assignment
+  screen lists every section with a staff dropdown.
+- **Workload** — `GET /api/faculty/workload?termId=` reports each instructor's load for the term:
+  sections taught, **teaching credits**, enrolled **students**, and **weekly contact hours** (from the
+  timetable), with an **overload** flag when credits exceed the configurable cap (default 12).
+
+Permission `workload.read` (Registrar, Dean, Teacher, Admin) / `workload.manage` (Registrar, Dean,
+Admin). No schema change — it keys off `CourseSection.StaffFacultyId` and the timetable.
 
 ## Academic calendar
 

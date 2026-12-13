@@ -32,6 +32,7 @@ import BillingPage from './pages/BillingPage'
 import DegreeAuditPage from './pages/DegreeAuditPage'
 import TranscriptPage from './pages/TranscriptPage'
 import CalendarPage from './pages/CalendarPage'
+import FacultyWorkloadPage from './pages/FacultyWorkloadPage'
 import StudentPortalPage from './pages/StudentPortalPage'
 import NoticesPage from './pages/NoticesPage'
 import TeachersPage from './pages/TeachersPage'
@@ -87,6 +88,7 @@ function Shell() {
           <NavLink to="/payroll">Exam-Work Pay</NavLink>
           <div className="nav-section">People &amp; Comms</div>
           <NavLink to="/teachers">Teachers &amp; Staff</NavLink>
+          <NavLink to="/faculty-workload">Faculty Workload</NavLink>
           <NavLink to="/notices">Notices</NavLink>
           <div className="nav-section">System</div>
           <NavLink to="/assistant">Assistant</NavLink>
@@ -136,6 +138,7 @@ function Shell() {
           <Route path="/calendar" element={<CalendarPage />} />
           <Route path="/attendance" element={<AttendancePage />} />
           <Route path="/teachers" element={<TeachersPage />} />
+          <Route path="/faculty-workload" element={<FacultyWorkloadPage />} />
           <Route path="/notices" element={<NoticesPage />} />
         </Routes>
       </main>
