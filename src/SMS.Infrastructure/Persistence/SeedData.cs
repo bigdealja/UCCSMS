@@ -78,6 +78,12 @@ public static class SeedData
             new Notice { Title = "Staff meeting", Body = "Faculty meeting Friday 3pm in the Senate Room.", Audience = NoticeAudience.Staff, PostedBy = "dean" });
         await db.SaveChangesAsync(ct);
 
+        // Notification delivery log (demo) — no external provider configured, so these are "Logged".
+        db.NotificationOutbox.AddRange(
+            new NotificationOutbox { Channel = DeliveryChannel.Email, To = "grace@student.ucc.edu", Subject = "Outstanding balance reminder", Body = "Your account has an outstanding balance. Please settle before registration.", Status = DeliveryStatus.Logged, Provider = "None", SentUtc = DateTimeOffset.UtcNow.AddHours(-26) },
+            new NotificationOutbox { Channel = DeliveryChannel.Sms, To = "+1 876 555 0142", Body = "UCC: Exam timetable is now published. Check your student portal.", Status = DeliveryStatus.Logged, Provider = "None", SentUtc = DateTimeOffset.UtcNow.AddHours(-3) });
+        await db.SaveChangesAsync(ct);
+
         // Timetable (CS101 Mon/Wed, CS102 Tue/Thu)
         db.TimetableSlots.AddRange(
             new TimetableSlot { CourseId = c1.Id, TermId = term.Id, Day = DayOfWeek.Monday, StartTime = new TimeOnly(9, 0), EndTime = new TimeOnly(10, 30), Room = "A101", StaffFacultyId = t1.Id },

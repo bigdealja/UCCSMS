@@ -86,6 +86,7 @@ public class SmsDbContext : DbContext
     public DbSet<EvaluationCompletion> EvaluationCompletions => Set<EvaluationCompletion>();
     public DbSet<GraduationApplication> GraduationApplications => Set<GraduationApplication>();
     public DbSet<Convocation> Convocations => Set<Convocation>();
+    public DbSet<NotificationOutbox> NotificationOutbox => Set<NotificationOutbox>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -202,6 +203,8 @@ public class SmsDbContext : DbContext
         b.Entity<EvaluationCompletion>().HasQueryFilter(x => !x.IsDeleted);
         b.Entity<GraduationApplication>().HasQueryFilter(x => !x.IsDeleted);
         b.Entity<Convocation>().HasQueryFilter(x => !x.IsDeleted);
+        b.Entity<NotificationOutbox>().HasQueryFilter(x => !x.IsDeleted);
+        b.Entity<NotificationOutbox>().HasIndex(x => x.SentUtc);
         b.Entity<GraduationApplication>().HasIndex(x => new { x.StudentId, x.Status });
         b.Entity<GraduationApplication>().HasIndex(x => x.ConvocationId);
         b.Entity<EvaluationResponse>().HasIndex(x => x.CourseSectionId);

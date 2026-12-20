@@ -38,6 +38,7 @@ import FacultyWorkloadPage from './pages/FacultyWorkloadPage'
 import EvaluationsPage from './pages/EvaluationsPage'
 import StudentPortalPage from './pages/StudentPortalPage'
 import NoticesPage from './pages/NoticesPage'
+import NotificationsPage from './pages/NotificationsPage'
 import TeachersPage from './pages/TeachersPage'
 import './index.css'
 
@@ -95,6 +96,7 @@ function Shell() {
           <NavLink to="/teachers">Teachers &amp; Staff</NavLink>
           <NavLink to="/faculty-workload">Faculty Workload</NavLink>
           <NavLink to="/notices">Notices</NavLink>
+          <NavLink to="/notifications">Notifications</NavLink>
           <div className="nav-section">System</div>
           <NavLink to="/analytics">Reports &amp; Analytics</NavLink>
           <NavLink to="/assistant">Assistant</NavLink>
@@ -149,6 +151,7 @@ function Shell() {
           <Route path="/teachers" element={<TeachersPage />} />
           <Route path="/faculty-workload" element={<FacultyWorkloadPage />} />
           <Route path="/notices" element={<NoticesPage />} />
+          <Route path="/notifications" element={<NotificationsPage />} />
         </Routes>
       </main>
       <footer className="footer">UCC Student Management System — unified admissions, academics, examinations &amp; finance</footer>

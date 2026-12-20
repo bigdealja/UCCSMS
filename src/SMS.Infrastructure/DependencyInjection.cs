@@ -39,6 +39,8 @@ using SMS.Infrastructure.Faculty;
 using SMS.Infrastructure.Evaluations;
 using SMS.Infrastructure.Graduation;
 using SMS.Infrastructure.Reporting;
+using SMS.Application.Messaging;
+using SMS.Infrastructure.Messaging;
 using SMS.Application.Hr;
 using SMS.Infrastructure.Hr;
 using SMS.Application.Ai;
@@ -149,6 +151,22 @@ public static class DependencyInjection
         else
             services.AddScoped<IHrProvider, NullHrProvider>();
         services.AddScoped<PayrollService>();
+
+        // Messaging (e-mail / SMS) is provider-agnostic and defaults to "None" (log-only, no external
+        // send). Configure Notifications:Email:Provider = Smtp and Notifications:Sms:Provider = Webhook
+        // to deliver through the institution's own mail server / SMS gateway. No vendor lock-in.
+        services.Configure<MessagingOptions>(config.GetSection("Notifications"));
+        var emailProvider = config.GetSection("Notifications:Email")["Provider"] ?? "None";
+        if (string.Equals(emailProvider, "Smtp", StringComparison.OrdinalIgnoreCase))
+            services.AddScoped<IEmailSender, SmtpEmailSender>();
+        else
+            services.AddScoped<IEmailSender, LoggingEmailSender>();
+        var smsProvider = config.GetSection("Notifications:Sms")["Provider"] ?? "None";
+        if (string.Equals(smsProvider, "Webhook", StringComparison.OrdinalIgnoreCase))
+            services.AddHttpClient<ISmsSender, WebhookSmsSender>();
+        else
+            services.AddScoped<ISmsSender, LoggingSmsSender>();
+        services.AddScoped<NotificationDispatcher>();
         return services;
     }
 }
