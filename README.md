@@ -127,6 +127,7 @@ Then put your TLS certificate in `deploy/certs/` and enable the `443` server blo
 | **Faculty workload & assignment** ✅ | Assign instructors to sections and see each instructor's **teaching load** per term (sections, credits, students, weekly contact hours) with an **overload** flag against a credit cap |
 | **Course & instructor evaluations** ✅ | Configurable question set, **anonymous** per-section submissions (enrolment-checked, one per student), and results — per-question averages + 1–5 distribution and free-text comments |
 | **Graduation & convocation** ✅ | Apply to graduate; automatic **clearance** (requirements, credits, CGPA, financial balance, holds); registrar approval (with override) that confers the award, issues a **certificate PDF**, and assigns graduands to a **convocation** |
+| **Reports & analytics** ✅ | Institutional dashboard — enrolment by status/programme, grade distribution, academic standing, pass rates, admissions funnel, finance — with **CSV exports** (enrolment, pass rates, graduates) for accreditation/regulatory returns |
 | **Exam-work payments (HR)** ✅ | Dated rate tables, work claims computed from rates, second-person approval, pluggable HR/payroll export |
 | **Data migration toolkit** ✅ | Staged, idempotent Aeorion→new migration (SQL or CSV source): academic spine + finance ledger + admissions (leads/applications), reconciliation report, dry-run — see MIGRATION.md |
 | **Student services** ✅ | Housing (assign/check-in/out), sports participation, chapel attendance + attendance-rate summary, confidential health visits (own permission, audit-logged) |
@@ -570,6 +571,21 @@ university needs (API under `/api/registration/*`, React **Registration** page u
 Permissions: `registration.read` (view), `registration.write` (add/drop — students self-serve),
 `registration.manage` (sections, prerequisites, holds). This replaces the former "Registration —
 coming soon" placeholder.
+
+## Reports & analytics
+
+Institutional reporting over the live data (API under `/api/reports/*`, React **Reports & Analytics**
+page). Read-only aggregation, no new tables:
+
+- **Overview** — `GET /api/reports/overview` returns headcounts (total/active/graduates), students by
+  status, active enrolment by programme, grade distribution, academic-standing summary, **pass rates
+  by course**, the **admissions funnel** (leads → applications → accepted → enrolled + conversion) and a
+  **finance summary** (charges, payments, outstanding balance, students with holds).
+- **CSV exports** — `…/export/enrolment.csv`, `…/export/pass-rates.csv`, `…/export/graduates.csv` for
+  accreditation / regulatory returns.
+
+Permission `reports.read` (Registrar, Dean, Examination Officer, Finance Officer, Auditor, Admin). The
+dashboard renders the figures as tiles and bar charts.
 
 ## Graduation & convocation
 

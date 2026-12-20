@@ -38,6 +38,7 @@ using SMS.Infrastructure.Calendar;
 using SMS.Infrastructure.Faculty;
 using SMS.Infrastructure.Evaluations;
 using SMS.Infrastructure.Graduation;
+using SMS.Infrastructure.Reporting;
 using SMS.Application.Hr;
 using SMS.Infrastructure.Hr;
 using SMS.Application.Ai;
@@ -134,6 +135,7 @@ public static class DependencyInjection
         services.AddScoped<FacultyWorkloadService>();
         services.AddScoped<EvaluationService>();
         services.AddScoped<GraduationService>();
+        services.AddScoped<ReportingService>();
         services.AddScoped<BillingService>();
         services.AddScoped<DegreeAuditService>();
         services.AddScoped<StudentPortalService>();

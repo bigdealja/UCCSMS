@@ -4,6 +4,7 @@ import { BrowserRouter, Routes, Route, Link, NavLink } from 'react-router-dom'
 import StudentsPage from './pages/StudentsPage'
 import AdmissionsPage from './pages/AdmissionsPage'
 import DashboardPage from './pages/DashboardPage'
+import AnalyticsPage from './pages/AnalyticsPage'
 import AssistantPage from './pages/AssistantPage'
 import AccessPage from './pages/AccessPage'
 import AuditPage from './pages/AuditPage'
@@ -95,6 +96,7 @@ function Shell() {
           <NavLink to="/faculty-workload">Faculty Workload</NavLink>
           <NavLink to="/notices">Notices</NavLink>
           <div className="nav-section">System</div>
+          <NavLink to="/analytics">Reports &amp; Analytics</NavLink>
           <NavLink to="/assistant">Assistant</NavLink>
           <NavLink to="/access">Access &amp; Roles</NavLink>
           <NavLink to="/audit">Audit Trail</NavLink>
@@ -109,6 +111,7 @@ function Shell() {
       <main className="content">
         <Routes>
           <Route path="/" element={<DashboardPage />} />
+          <Route path="/analytics" element={<AnalyticsPage />} />
           <Route path="/portal" element={<StudentPortalPage />} />
           <Route path="/admissions" element={<AdmissionsPage />} />
           <Route path="/students" element={<StudentsPage />} />
