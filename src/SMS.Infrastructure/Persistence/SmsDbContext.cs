@@ -87,6 +87,10 @@ public class SmsDbContext : DbContext
     public DbSet<GraduationApplication> GraduationApplications => Set<GraduationApplication>();
     public DbSet<Convocation> Convocations => Set<Convocation>();
     public DbSet<NotificationOutbox> NotificationOutbox => Set<NotificationOutbox>();
+    public DbSet<ThesisProject> ThesisProjects => Set<ThesisProject>();
+    public DbSet<ThesisSupervision> ThesisSupervisions => Set<ThesisSupervision>();
+    public DbSet<ThesisMilestone> ThesisMilestones => Set<ThesisMilestone>();
+    public DbSet<ThesisDefense> ThesisDefenses => Set<ThesisDefense>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -207,6 +211,14 @@ public class SmsDbContext : DbContext
         b.Entity<NotificationOutbox>().HasIndex(x => x.SentUtc);
         b.Entity<GraduationApplication>().HasIndex(x => new { x.StudentId, x.Status });
         b.Entity<GraduationApplication>().HasIndex(x => x.ConvocationId);
+        b.Entity<ThesisProject>().HasQueryFilter(x => !x.IsDeleted);
+        b.Entity<ThesisSupervision>().HasQueryFilter(x => !x.IsDeleted);
+        b.Entity<ThesisMilestone>().HasQueryFilter(x => !x.IsDeleted);
+        b.Entity<ThesisDefense>().HasQueryFilter(x => !x.IsDeleted);
+        b.Entity<ThesisProject>().HasIndex(x => new { x.StudentId, x.Status });
+        b.Entity<ThesisSupervision>().HasIndex(x => new { x.ThesisProjectId, x.SupervisorId }).IsUnique();
+        b.Entity<ThesisMilestone>().HasIndex(x => new { x.ThesisProjectId, x.DueDate });
+        b.Entity<ThesisDefense>().HasIndex(x => x.ThesisProjectId);
         b.Entity<EvaluationResponse>().HasIndex(x => x.CourseSectionId);
         b.Entity<EvaluationAnswer>().HasIndex(x => new { x.EvaluationResponseId, x.EvaluationQuestionId });
         b.Entity<EvaluationCompletion>().HasIndex(x => new { x.CourseSectionId, x.StudentId }).IsUnique();

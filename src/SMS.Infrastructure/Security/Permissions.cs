@@ -43,6 +43,7 @@ public static class Permissions
         ("evaluations.read", "View evaluation results"), ("evaluations.manage", "Manage evaluation questions"), ("evaluations.submit", "Submit a course evaluation"),
         ("graduation.read", "View graduation applications"), ("graduation.manage", "Clear, approve & confer graduation"), ("graduation.apply", "Apply to graduate"),
         ("notifications.read", "View the notification delivery log"), ("notifications.send", "Send e-mail/SMS & broadcast notices"),
+        ("thesis.read", "View theses & supervision"), ("thesis.manage", "Manage theses, milestones & defenses"), ("thesis.supervise", "Record supervision progress on own theses"),
         ("staff.manage", "Manage teachers/staff"),
     };
 
@@ -51,14 +52,14 @@ public static class Permissions
         ["Admin"] = All.Select(p => p.Key).ToArray(),
         ["Registrar"] = new[] { "students.read","students.write","admissions.read","admissions.decide","registration.read","registration.write","registration.manage","billing.read","curriculum.read","curriculum.manage","transcripts.read","calendar.read","calendar.manage",
             "grades.read","grades.change.approve","documents.read","documents.write","cases.read","cases.create","cases.approve",
-            "reports.read","pdf.generate","exams.manage","audit.read","examiners.manage","papers.manage","scripts.manage","payroll.manage","studentservices.read","studentservices.manage","attendance.read","attendance.manage","timetable.read","timetable.manage","notices.read","notices.manage","staff.read","staff.manage","workload.read","workload.manage","evaluations.read","evaluations.manage","graduation.read","graduation.manage","notifications.read","notifications.send" },
+            "reports.read","pdf.generate","exams.manage","audit.read","examiners.manage","papers.manage","scripts.manage","payroll.manage","studentservices.read","studentservices.manage","attendance.read","attendance.manage","timetable.read","timetable.manage","notices.read","notices.manage","staff.read","staff.manage","workload.read","workload.manage","evaluations.read","evaluations.manage","graduation.read","graduation.manage","notifications.read","notifications.send","thesis.read","thesis.manage" },
         ["AdmissionsOfficer"] = new[] { "admissions.read","admissions.decide","students.read","documents.read","documents.write","cases.read","cases.create","pdf.generate" },
         ["ExaminationOfficer"] = new[] { "exams.manage","exams.schedule","grades.read","grades.change.propose","cases.read","cases.create","reports.read","pdf.generate","examiners.manage","papers.manage","scripts.manage" },
-        ["Lecturer"] = new[] { "grades.read","grades.import","grades.change.propose","cases.read","cases.create","assistant.use","attendance.read","attendance.manage","timetable.read","notices.read","students.read","staff.read" },
-        ["Dean"] = new[] { "grades.change.approve","cases.approve","reports.read","students.read","examiners.manage","curriculum.read","curriculum.manage","transcripts.read","calendar.read","calendar.manage","workload.read","workload.manage","evaluations.read","evaluations.manage","graduation.read","graduation.manage","notifications.read" },
+        ["Lecturer"] = new[] { "grades.read","grades.import","grades.change.propose","cases.read","cases.create","assistant.use","attendance.read","attendance.manage","timetable.read","notices.read","students.read","staff.read","thesis.read","thesis.supervise" },
+        ["Dean"] = new[] { "grades.change.approve","cases.approve","reports.read","students.read","examiners.manage","curriculum.read","curriculum.manage","transcripts.read","calendar.read","calendar.manage","workload.read","workload.manage","evaluations.read","evaluations.manage","graduation.read","graduation.manage","notifications.read","thesis.read","thesis.manage" },
         ["FinanceOfficer"] = new[] { "finance.read","finance.post","students.read","reports.read","payroll.manage","billing.read","billing.manage" },
-        ["Student"] = new[] { "assistant.use","notices.read","timetable.read","attendance.read","registration.read","registration.write","billing.read","curriculum.read","portal.use","transcripts.read","calendar.read","evaluations.submit","graduation.apply","graduation.read" },
-        ["Teacher"] = new[] { "students.read","grades.read","grades.import","grades.change.propose","attendance.read","attendance.manage","timetable.read","notices.read","cases.read","cases.create","assistant.use","staff.read","registration.read","calendar.read","workload.read","evaluations.read" },
-        ["Auditor"] = new[] { "students.read","admissions.read","grades.read","finance.read","documents.read","cases.read","reports.read","audit.read","transcripts.read","calendar.read","graduation.read","notifications.read" },
+        ["Student"] = new[] { "assistant.use","notices.read","timetable.read","attendance.read","registration.read","registration.write","billing.read","curriculum.read","portal.use","transcripts.read","calendar.read","evaluations.submit","graduation.apply","graduation.read","thesis.read" },
+        ["Teacher"] = new[] { "students.read","grades.read","grades.import","grades.change.propose","attendance.read","attendance.manage","timetable.read","notices.read","cases.read","cases.create","assistant.use","staff.read","registration.read","calendar.read","workload.read","evaluations.read","thesis.read","thesis.supervise" },
+        ["Auditor"] = new[] { "students.read","admissions.read","grades.read","finance.read","documents.read","cases.read","reports.read","audit.read","transcripts.read","calendar.read","graduation.read","notifications.read","thesis.read" },
     };
 }

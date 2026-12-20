@@ -198,6 +198,33 @@ public static class SeedData
         db.GraduationApplications.Add(new GraduationApplication { StudentId = students[4].Id, TermId = term.Id, Status = GraduationStatus.Applied });
         db.Convocations.Add(new Convocation { Name = "Fall 2026 Convocation", Date = now.AddDays(70), Venue = "National Arena" });
 
+        // Graduate studies: a master's thesis for Ada (student 1), co-supervised, mid-flight with a
+        // completed proposal, an overdue draft and an upcoming defense.
+        db.ThesisProjects.Add(new ThesisProject
+        {
+            StudentId = students[0].Id, Level = ThesisLevel.Masters, Status = ThesisStatus.InProgress,
+            Title = "Formal Verification of Concurrent Scheduling Algorithms",
+            ResearchArea = "Programming Languages & Formal Methods",
+            Abstract = "An investigation into mechanised proofs of correctness for work-stealing schedulers.",
+            StartDate = now.AddDays(-300), TargetCompletionDate = now.AddDays(120),
+            Supervisions =
+            {
+                new ThesisSupervision { SupervisorId = t1.Id, Role = SupervisionRole.Primary },
+                new ThesisSupervision { SupervisorId = t2.Id, Role = SupervisionRole.CoSupervisor },
+            },
+            Milestones =
+            {
+                new ThesisMilestone { Name = "Proposal defense", DueDate = now.AddDays(-240), CompletedDate = now.AddDays(-238), Status = MilestoneStatus.Completed },
+                new ThesisMilestone { Name = "Literature review", DueDate = now.AddDays(-150), CompletedDate = now.AddDays(-140), Status = MilestoneStatus.Completed },
+                new ThesisMilestone { Name = "First full draft", DueDate = now.AddDays(-10), Status = MilestoneStatus.Pending },
+                new ThesisMilestone { Name = "Thesis submission", DueDate = now.AddDays(90), Status = MilestoneStatus.Pending },
+            },
+            Defenses =
+            {
+                new ThesisDefense { ScheduledUtc = DateTimeOffset.UtcNow.AddDays(100), Venue = "Senate Room", Panel = "Prof. D. Knuth (chair), Dr. B. Liskov, external examiner TBC", Outcome = DefenseOutcome.Scheduled },
+            },
+        });
+
         await db.SaveChangesAsync(ct);
     }
 }

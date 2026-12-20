@@ -33,6 +33,7 @@ import BillingPage from './pages/BillingPage'
 import DegreeAuditPage from './pages/DegreeAuditPage'
 import TranscriptPage from './pages/TranscriptPage'
 import GraduationPage from './pages/GraduationPage'
+import ThesisPage from './pages/ThesisPage'
 import CalendarPage from './pages/CalendarPage'
 import FacultyWorkloadPage from './pages/FacultyWorkloadPage'
 import EvaluationsPage from './pages/EvaluationsPage'
@@ -68,6 +69,7 @@ function Shell() {
           <NavLink to="/degree-audit">Degree Audit</NavLink>
           <NavLink to="/transcript">Transcript</NavLink>
           <NavLink to="/graduation">Graduation</NavLink>
+          <NavLink to="/thesis">Thesis Supervision</NavLink>
           <div className="nav-section">Academics</div>
           <NavLink to="/gradebook">Gradebook</NavLink>
           <NavLink to="/grade-import">Grade Import</NavLink>
@@ -123,6 +125,7 @@ function Shell() {
           <Route path="/degree-audit" element={<DegreeAuditPage />} />
           <Route path="/transcript" element={<TranscriptPage />} />
           <Route path="/graduation" element={<GraduationPage />} />
+          <Route path="/thesis" element={<ThesisPage />} />
           <Route path="/gradebook" element={<GradebookPage />} />
           <Route path="/grade-import" element={<GradeImportPage />} />
           <Route path="/registration" element={<RegistrationPage />} />
