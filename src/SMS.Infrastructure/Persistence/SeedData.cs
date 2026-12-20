@@ -183,6 +183,15 @@ public static class SeedData
             new EvaluationCompletion { CourseSectionId = sec102.Id, StudentId = students[0].Id },
             new EvaluationCompletion { CourseSectionId = sec102.Id, StudentId = students[1].Id });
 
+        // Graduation: Margaret (student 5) completed both courses and applies to graduate; a Fall
+        // convocation is scheduled. (Her credits fall short of the 120 total, so clearance flags that
+        // — the registrar can override to confer in the demo.)
+        db.Enrollments.AddRange(
+            new Enrollment { StudentId = students[4].Id, CourseId = c1.Id, TermId = term.Id, Status = EnrollmentStatus.Completed, LetterGrade = "A", FinalExamMark = 88 },
+            new Enrollment { StudentId = students[4].Id, CourseId = c2.Id, TermId = term.Id, Status = EnrollmentStatus.Completed, LetterGrade = "B", FinalExamMark = 78 });
+        db.GraduationApplications.Add(new GraduationApplication { StudentId = students[4].Id, TermId = term.Id, Status = GraduationStatus.Applied });
+        db.Convocations.Add(new Convocation { Name = "Fall 2026 Convocation", Date = now.AddDays(70), Venue = "National Arena" });
+
         await db.SaveChangesAsync(ct);
     }
 }

@@ -126,6 +126,7 @@ Then put your TLS certificate in `deploy/certs/` and enable the `443` server blo
 | **Academic calendar** ✅ | Dated term events (start/end, add/drop & withdrawal deadlines, exam period, holidays) that **enforce** registration and withdrawal windows — a drop after add/drop becomes a withdrawal (W); after the withdrawal deadline it's blocked |
 | **Faculty workload & assignment** ✅ | Assign instructors to sections and see each instructor's **teaching load** per term (sections, credits, students, weekly contact hours) with an **overload** flag against a credit cap |
 | **Course & instructor evaluations** ✅ | Configurable question set, **anonymous** per-section submissions (enrolment-checked, one per student), and results — per-question averages + 1–5 distribution and free-text comments |
+| **Graduation & convocation** ✅ | Apply to graduate; automatic **clearance** (requirements, credits, CGPA, financial balance, holds); registrar approval (with override) that confers the award, issues a **certificate PDF**, and assigns graduands to a **convocation** |
 | **Exam-work payments (HR)** ✅ | Dated rate tables, work claims computed from rates, second-person approval, pluggable HR/payroll export |
 | **Data migration toolkit** ✅ | Staged, idempotent Aeorion→new migration (SQL or CSV source): academic spine + finance ledger + admissions (leads/applications), reconciliation report, dry-run — see MIGRATION.md |
 | **Student services** ✅ | Housing (assign/check-in/out), sports participation, chapel attendance + attendance-rate summary, confidential health visits (own permission, audit-logged) |
@@ -569,6 +570,25 @@ university needs (API under `/api/registration/*`, React **Registration** page u
 Permissions: `registration.read` (view), `registration.write` (add/drop — students self-serve),
 `registration.manage` (sections, prerequisites, holds). This replaces the former "Registration —
 coming soon" placeholder.
+
+## Graduation & convocation
+
+The capstone of the student lifecycle (API under `/api/graduation/*` + `/api/pdf/certificate/{id}`,
+React **Graduation** page):
+
+- **Apply** — `POST /api/graduation/apply` opens a graduation application for a term (one active per
+  student). Students can self-apply (`graduation.apply`).
+- **Clearance** — `GET /api/graduation/students/{id}/clearance` runs the checks, reusing the existing
+  services: **requirements met** (degree audit), **credits**, **CGPA** vs the level minimum,
+  **financial** balance ≤ 0, and **no active holds** — each a pass/fail line.
+- **Approve & confer** — `…/applications/{id}/approve` requires a full clearance (a registrar can
+  `?force=true` to override); it issues a **certificate number**, records the CGPA, and sets the
+  student to Graduated. `…/decline` records a decline.
+- **Convocation** — `…/convocations` schedule ceremonies and `…/assign` approved graduands to one.
+- **Certificate** — `/api/pdf/certificate/{id}` produces a landscape PDF award certificate.
+
+Permissions: `graduation.read` (Registrar, Dean, Student-own, Auditor, Admin), `graduation.manage`
+(approve/decline/convocation), `graduation.apply` (Student).
 
 ## Course & instructor evaluations
 

@@ -786,6 +786,44 @@ namespace SMS.Infrastructure.Persistence.Migrations
                     b.ToTable("ComponentMarks");
                 });
 
+            modelBuilder.Entity("SMS.Domain.Entities.Convocation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTimeOffset>("CreatedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTimeOffset?>("ModifiedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Venue")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Convocations");
+                });
+
             modelBuilder.Entity("SMS.Domain.Entities.Course", b =>
                 {
                     b.Property<int>("Id")
@@ -2065,6 +2103,70 @@ namespace SMS.Infrastructure.Persistence.Migrations
                     b.HasIndex("Level", "EffectiveFrom");
 
                     b.ToTable("GradeSchemes");
+                });
+
+            modelBuilder.Entity("SMS.Domain.Entities.GraduationApplication", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset>("AppliedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("CertificateNumber")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<double?>("CgpaAtConferral")
+                        .HasColumnType("float");
+
+                    b.Property<int?>("ConvocationId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTimeOffset>("CreatedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("DecidedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTimeOffset?>("DecidedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTimeOffset?>("ModifiedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<int>("StudentId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TermId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ConvocationId");
+
+                    b.HasIndex("TermId");
+
+                    b.HasIndex("StudentId", "Status");
+
+                    b.ToTable("GraduationApplications");
                 });
 
             modelBuilder.Entity("SMS.Domain.Entities.HealthVisit", b =>
@@ -4457,6 +4559,32 @@ namespace SMS.Infrastructure.Persistence.Migrations
                     b.Navigation("Enrollment");
                 });
 
+            modelBuilder.Entity("SMS.Domain.Entities.GraduationApplication", b =>
+                {
+                    b.HasOne("SMS.Domain.Entities.Convocation", "Convocation")
+                        .WithMany("Graduands")
+                        .HasForeignKey("ConvocationId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("SMS.Domain.Entities.Student", "Student")
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SMS.Domain.Entities.Term", "Term")
+                        .WithMany()
+                        .HasForeignKey("TermId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Convocation");
+
+                    b.Navigation("Student");
+
+                    b.Navigation("Term");
+                });
+
             modelBuilder.Entity("SMS.Domain.Entities.HealthVisit", b =>
                 {
                     b.HasOne("SMS.Domain.Entities.Student", "Student")
@@ -4839,6 +4967,11 @@ namespace SMS.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("SMS.Domain.Entities.Case", b =>
                 {
                     b.Navigation("Actions");
+                });
+
+            modelBuilder.Entity("SMS.Domain.Entities.Convocation", b =>
+                {
+                    b.Navigation("Graduands");
                 });
 
             modelBuilder.Entity("SMS.Domain.Entities.Document", b =>

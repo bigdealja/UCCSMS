@@ -78,6 +78,42 @@ public class PdfService
         _ => standing
     };
 
+    public async Task<byte[]> CertificateAsync(int graduationApplicationId, CancellationToken ct = default)
+    {
+        var app = await _db.GraduationApplications.AsNoTracking()
+            .Include(a => a.Student).ThenInclude(s => s.Programme)
+            .Include(a => a.Convocation)
+            .FirstOrDefaultAsync(a => a.Id == graduationApplicationId, ct)
+            ?? throw new InvalidOperationException("Graduation application not found.");
+        if (string.IsNullOrEmpty(app.CertificateNumber)) throw new InvalidOperationException("The award has not been approved yet.");
+
+        return Document.Create(doc =>
+        {
+            doc.Page(page =>
+            {
+                page.Size(PageSizes.A4.Landscape());
+                page.Margin(50);
+                page.Content().Border(3).BorderColor("#1ABB9C").Padding(30).Column(col =>
+                {
+                    col.Item().AlignCenter().Text("University of the Commonwealth Caribbean").Bold().FontSize(22);
+                    col.Item().AlignCenter().PaddingTop(4).Text("This is to certify that").FontSize(13).FontColor(Colors.Grey.Darken1);
+                    col.Item().AlignCenter().PaddingTop(14).Text($"{app.Student.FirstName} {app.Student.LastName}").Bold().FontSize(28).FontColor("#2A3F54");
+                    col.Item().AlignCenter().PaddingTop(14).Text("has satisfied all requirements and is hereby awarded the degree of").FontSize(13).FontColor(Colors.Grey.Darken1);
+                    col.Item().AlignCenter().PaddingTop(10).Text(app.Student.Programme?.Name ?? "").Bold().FontSize(18);
+                    col.Item().AlignCenter().PaddingTop(20).Text($"Conferred {(app.Convocation != null ? "at " + app.Convocation.Name + " on " + app.Convocation.Date.ToString("d MMMM yyyy") : app.DecidedUtc?.ToString("d MMMM yyyy"))}").FontSize(12);
+                    col.Item().PaddingTop(30).Row(r =>
+                    {
+                        r.RelativeItem().AlignCenter().Column(c => { c.Item().LineHorizontal(1); c.Item().AlignCenter().Text("Registrar").FontSize(10); });
+                        r.ConstantItem(60);
+                        r.RelativeItem().AlignCenter().Column(c => { c.Item().LineHorizontal(1); c.Item().AlignCenter().Text("President").FontSize(10); });
+                    });
+                    col.Item().PaddingTop(16).AlignRight().Text($"Certificate No. {app.CertificateNumber}  ·  Student No. {app.Student.StudentNumber}  ·  CGPA {app.CgpaAtConferral:0.00}")
+                        .FontSize(9).FontColor(Colors.Grey.Medium);
+                });
+            });
+        }).GeneratePdf();
+    }
+
     public async Task<byte[]> AcceptanceLetterAsync(int applicationId, CancellationToken ct = default)
     {
         var a = await _db.Applications.AsNoTracking().FirstOrDefaultAsync(x => x.Id == applicationId, ct)

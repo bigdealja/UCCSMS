@@ -84,6 +84,8 @@ public class SmsDbContext : DbContext
     public DbSet<EvaluationResponse> EvaluationResponses => Set<EvaluationResponse>();
     public DbSet<EvaluationAnswer> EvaluationAnswers => Set<EvaluationAnswer>();
     public DbSet<EvaluationCompletion> EvaluationCompletions => Set<EvaluationCompletion>();
+    public DbSet<GraduationApplication> GraduationApplications => Set<GraduationApplication>();
+    public DbSet<Convocation> Convocations => Set<Convocation>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -198,6 +200,10 @@ public class SmsDbContext : DbContext
         b.Entity<EvaluationResponse>().HasQueryFilter(x => !x.IsDeleted);
         b.Entity<EvaluationAnswer>().HasQueryFilter(x => !x.IsDeleted);
         b.Entity<EvaluationCompletion>().HasQueryFilter(x => !x.IsDeleted);
+        b.Entity<GraduationApplication>().HasQueryFilter(x => !x.IsDeleted);
+        b.Entity<Convocation>().HasQueryFilter(x => !x.IsDeleted);
+        b.Entity<GraduationApplication>().HasIndex(x => new { x.StudentId, x.Status });
+        b.Entity<GraduationApplication>().HasIndex(x => x.ConvocationId);
         b.Entity<EvaluationResponse>().HasIndex(x => x.CourseSectionId);
         b.Entity<EvaluationAnswer>().HasIndex(x => new { x.EvaluationResponseId, x.EvaluationQuestionId });
         b.Entity<EvaluationCompletion>().HasIndex(x => new { x.CourseSectionId, x.StudentId }).IsUnique();
