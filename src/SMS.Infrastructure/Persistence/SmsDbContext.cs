@@ -80,6 +80,10 @@ public class SmsDbContext : DbContext
     public DbSet<ProgramRequirement> ProgramRequirements => Set<ProgramRequirement>();
     public DbSet<RequirementCourse> RequirementCourses => Set<RequirementCourse>();
     public DbSet<AcademicCalendarEvent> AcademicCalendarEvents => Set<AcademicCalendarEvent>();
+    public DbSet<EvaluationQuestion> EvaluationQuestions => Set<EvaluationQuestion>();
+    public DbSet<EvaluationResponse> EvaluationResponses => Set<EvaluationResponse>();
+    public DbSet<EvaluationAnswer> EvaluationAnswers => Set<EvaluationAnswer>();
+    public DbSet<EvaluationCompletion> EvaluationCompletions => Set<EvaluationCompletion>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -190,6 +194,13 @@ public class SmsDbContext : DbContext
         b.Entity<ProgramRequirement>().HasQueryFilter(x => !x.IsDeleted);
         b.Entity<RequirementCourse>().HasQueryFilter(x => !x.IsDeleted);
         b.Entity<AcademicCalendarEvent>().HasQueryFilter(x => !x.IsDeleted);
+        b.Entity<EvaluationQuestion>().HasQueryFilter(x => !x.IsDeleted);
+        b.Entity<EvaluationResponse>().HasQueryFilter(x => !x.IsDeleted);
+        b.Entity<EvaluationAnswer>().HasQueryFilter(x => !x.IsDeleted);
+        b.Entity<EvaluationCompletion>().HasQueryFilter(x => !x.IsDeleted);
+        b.Entity<EvaluationResponse>().HasIndex(x => x.CourseSectionId);
+        b.Entity<EvaluationAnswer>().HasIndex(x => new { x.EvaluationResponseId, x.EvaluationQuestionId });
+        b.Entity<EvaluationCompletion>().HasIndex(x => new { x.CourseSectionId, x.StudentId }).IsUnique();
         b.Entity<AcademicCalendarEvent>().HasIndex(x => new { x.TermId, x.Type, x.StartDate });
         b.Entity<ProgramRequirement>().HasIndex(x => x.ProgrammeId);
         b.Entity<RequirementCourse>().HasIndex(x => new { x.ProgramRequirementId, x.CourseId }).IsUnique();

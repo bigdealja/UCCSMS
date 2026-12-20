@@ -125,6 +125,7 @@ Then put your TLS certificate in `deploy/certs/` and enable the `443` server blo
 | **Transcripts & academic standing** ✅ | Term-grouped transcript with **term GPA, cumulative GPA** and credits, derived **academic standing** (Good Standing / Dean's List / Probation / Suspension), an eligibility verdict, and an official **PDF** |
 | **Academic calendar** ✅ | Dated term events (start/end, add/drop & withdrawal deadlines, exam period, holidays) that **enforce** registration and withdrawal windows — a drop after add/drop becomes a withdrawal (W); after the withdrawal deadline it's blocked |
 | **Faculty workload & assignment** ✅ | Assign instructors to sections and see each instructor's **teaching load** per term (sections, credits, students, weekly contact hours) with an **overload** flag against a credit cap |
+| **Course & instructor evaluations** ✅ | Configurable question set, **anonymous** per-section submissions (enrolment-checked, one per student), and results — per-question averages + 1–5 distribution and free-text comments |
 | **Exam-work payments (HR)** ✅ | Dated rate tables, work claims computed from rates, second-person approval, pluggable HR/payroll export |
 | **Data migration toolkit** ✅ | Staged, idempotent Aeorion→new migration (SQL or CSV source): academic spine + finance ledger + admissions (leads/applications), reconciliation report, dry-run — see MIGRATION.md |
 | **Student services** ✅ | Housing (assign/check-in/out), sports participation, chapel attendance + attendance-rate summary, confidential health visits (own permission, audit-logged) |
@@ -568,6 +569,25 @@ university needs (API under `/api/registration/*`, React **Registration** page u
 Permissions: `registration.read` (view), `registration.write` (add/drop — students self-serve),
 `registration.manage` (sections, prerequisites, holds). This replaces the former "Registration —
 coming soon" placeholder.
+
+## Course & instructor evaluations
+
+End-of-term student surveys per section (API under `/api/evaluations/*`, React **Evaluations** page):
+
+- **Question set** — `GET/POST /api/evaluations/questions` manage a configurable set of 1–5 **rating**
+  and free-**text** questions.
+- **Submission** — `POST /api/evaluations/sections/{id}/submit` records an **anonymous** response: the
+  student must be enrolled in the section and can submit only once. Anonymity is structural — answers go
+  in `EvaluationResponse`/`EvaluationAnswer` with no student link, while a separate
+  `EvaluationCompletion` row records *who* submitted (for the one-per-student check only), so answers
+  can't be traced back.
+- **Results** — `GET /api/evaluations/sections/{id}/results` returns per-question **averages** and the
+  **1–5 distribution** for ratings, the **comments** for text questions, the response count and an
+  overall average, with the section's instructor.
+
+Permissions: `evaluations.read` (Registrar, Dean, Teacher, Admin), `evaluations.manage` (question set),
+`evaluations.submit` (Student). The questions endpoint is open to any authenticated user so the form
+can render.
 
 ## Faculty workload & section assignment
 

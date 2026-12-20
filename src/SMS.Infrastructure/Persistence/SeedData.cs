@@ -156,6 +156,33 @@ public static class SeedData
             new AcademicCalendarEvent { TermId = term.Id, Name = "Public holiday", Type = CalendarEventType.Holiday, StartDate = now.AddDays(20) },
             new AcademicCalendarEvent { TermId = term.Id, Name = "Semester ends", Type = CalendarEventType.TermEnd, StartDate = term.EndDate });
 
+        // Course/instructor evaluation question set.
+        var qClear = new EvaluationQuestion { Text = "The instructor explained concepts clearly", Type = EvalQuestionType.Rating, SortOrder = 1 };
+        var qOrg = new EvaluationQuestion { Text = "The course was well organised", Type = EvalQuestionType.Rating, SortOrder = 2 };
+        var qFair = new EvaluationQuestion { Text = "Assessments were fair", Type = EvalQuestionType.Rating, SortOrder = 3 };
+        var qText = new EvaluationQuestion { Text = "What could be improved?", Type = EvalQuestionType.Text, SortOrder = 4 };
+        db.EvaluationQuestions.AddRange(qClear, qOrg, qFair, qText);
+        await db.SaveChangesAsync(ct);
+
+        // A couple of anonymous responses for the CS102 section so results aren't empty.
+        db.EvaluationResponses.Add(new EvaluationResponse { CourseSectionId = sec102.Id, Answers =
+        {
+            new EvaluationAnswer { EvaluationQuestionId = qClear.Id, Rating = 5 },
+            new EvaluationAnswer { EvaluationQuestionId = qOrg.Id, Rating = 4 },
+            new EvaluationAnswer { EvaluationQuestionId = qFair.Id, Rating = 5 },
+            new EvaluationAnswer { EvaluationQuestionId = qText.Id, Text = "More worked examples in class." },
+        }});
+        db.EvaluationResponses.Add(new EvaluationResponse { CourseSectionId = sec102.Id, Answers =
+        {
+            new EvaluationAnswer { EvaluationQuestionId = qClear.Id, Rating = 4 },
+            new EvaluationAnswer { EvaluationQuestionId = qOrg.Id, Rating = 4 },
+            new EvaluationAnswer { EvaluationQuestionId = qFair.Id, Rating = 3 },
+            new EvaluationAnswer { EvaluationQuestionId = qText.Id, Text = "Fairer weighting on the final." },
+        }});
+        db.EvaluationCompletions.AddRange(
+            new EvaluationCompletion { CourseSectionId = sec102.Id, StudentId = students[0].Id },
+            new EvaluationCompletion { CourseSectionId = sec102.Id, StudentId = students[1].Id });
+
         await db.SaveChangesAsync(ct);
     }
 }
