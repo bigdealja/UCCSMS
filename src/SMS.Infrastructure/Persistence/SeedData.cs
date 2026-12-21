@@ -53,7 +53,10 @@ public static class SeedData
                 Email = "dvaughan@example.edu", ProgrammeId = prog.Id, IntakeTermId = term.Id, Status = ApplicationStatus.Accepted, Decision = AdmissionCategory.FullAcceptance, DecidedBy = "manager.bob" });
 
         // Exams + a room
-        db.Rooms.Add(new Room { Code = "A101", Name = "Lecture Hall A", CampusId = campus.Id, Capacity = 120 });
+        db.Rooms.AddRange(
+            new Room { Code = "A101", Name = "Lecture Hall A", CampusId = campus.Id, Capacity = 120 },
+            new Room { Code = "B201", Name = "Lecture Hall B", CampusId = campus.Id, Capacity = 60 },
+            new Room { Code = "LAB1", Name = "Computer Lab 1", CampusId = campus.Id, Capacity = 30 });
         db.Exams.AddRange(
             new Exam { Title = "CS101 Final", CourseId = c1.Id, TermId = term.Id, ScheduledStart = new DateTimeOffset(2026,12,8,9,0,0,TimeSpan.Zero), DurationMinutes = 120, Room = "A101", Status = ExamStatus.Scheduled },
             new Exam { Title = "CS102 Final", CourseId = c2.Id, TermId = term.Id, ScheduledStart = new DateTimeOffset(2026,12,8,9,0,0,TimeSpan.Zero), DurationMinutes = 120, Room = "A101", Status = ExamStatus.Scheduled });

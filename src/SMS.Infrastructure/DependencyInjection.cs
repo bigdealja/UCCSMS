@@ -76,6 +76,7 @@ public static class DependencyInjection
         services.AddScoped<MoodleGradebookSyncService>();
         services.AddScoped<ExamService>();
         services.AddScoped<ExamSchedulingService>();
+        services.AddScoped<ExamTimetableGenerator>();
 
         services.Configure<StorageOptions>(config.GetSection("Storage"));
         var provider = config.GetSection("Storage")["Provider"] ?? "FileSystem";

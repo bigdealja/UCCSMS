@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using SMS.Api.Auth;
 using SMS.Api.Dtos;
 using SMS.Domain.Entities;
 using SMS.Domain.Enums;
@@ -16,7 +17,41 @@ public class ExamSchedulingController : ControllerBase
 {
     private readonly SmsDbContext _db;
     private readonly ExamSchedulingService _svc;
-    public ExamSchedulingController(SmsDbContext db, ExamSchedulingService svc) { _db = db; _svc = svc; }
+    private readonly ExamTimetableGenerator _generator;
+    public ExamSchedulingController(SmsDbContext db, ExamSchedulingService svc, ExamTimetableGenerator generator)
+    { _db = db; _svc = svc; _generator = generator; }
+
+    // ----- Automatic timetable generation -----
+    public record GenerateDto(int TermId, DateOnly StartDate, DateOnly EndDate, string[] SlotTimes,
+        int MaxExamsPerDay = 2, int DefaultDurationMinutes = 120, bool IncludeSaturday = false,
+        bool IncludeSunday = true, bool RescheduleAll = true);
+    public record ApplyRoomDto(int RoomId, string RoomCode, int Seats);
+    public record ApplyExamDto(int ExamId, string Title, string Course, DateTimeOffset Start, int DurationMinutes, int Candidates, ApplyRoomDto[] Rooms);
+
+    static GenerateRequest ToRequest(GenerateDto d)
+    {
+        var times = new List<TimeOnly>();
+        foreach (var t in d.SlotTimes ?? Array.Empty<string>())
+            if (TimeOnly.TryParse(t, out var parsed)) times.Add(parsed);
+        return new GenerateRequest(d.TermId, d.StartDate, d.EndDate, times, d.MaxExamsPerDay,
+            d.DefaultDurationMinutes, d.IncludeSaturday, d.IncludeSunday, d.RescheduleAll);
+    }
+
+    /// <summary>Propose a clash-free exam timetable for a term (does not persist).</summary>
+    [HttpPost("generate"), HasPermission("exams.schedule")]
+    public async Task<IActionResult> Generate(GenerateDto d, CancellationToken ct)
+    { try { return Ok(await _generator.GenerateAsync(ToRequest(d), ct)); } catch (InvalidOperationException ex) { return BadRequest(new { message = ex.Message }); } }
+
+    /// <summary>Apply a reviewed timetable; returns residual clashes (should be empty).</summary>
+    [HttpPost("apply/{termId:int}"), HasPermission("exams.schedule")]
+    public async Task<IActionResult> Apply(int termId, ApplyExamDto[] plan, CancellationToken ct)
+    {
+        var mapped = (plan ?? Array.Empty<ApplyExamDto>()).Select(p => new PlannedExam(p.ExamId, p.Title, p.Course,
+            p.Start, p.DurationMinutes, p.Candidates,
+            (p.Rooms ?? Array.Empty<ApplyRoomDto>()).Select(r => new RoomPlacement(r.RoomId, r.RoomCode, r.Seats)).ToList())).ToList();
+        try { return Ok(new { clashes = await _generator.ApplyAsync(termId, mapped, ct) }); }
+        catch (InvalidOperationException ex) { return BadRequest(new { message = ex.Message }); }
+    }
 
     // Rooms
     [HttpGet("rooms")]
