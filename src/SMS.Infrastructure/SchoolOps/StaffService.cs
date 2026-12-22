@@ -21,7 +21,7 @@ public class StaffService
     {
         var s = await _db.StaffFaculty.FirstOrDefaultAsync(x => x.Id == id, ct) ?? throw new InvalidOperationException("Staff not found.");
         s.FirstName = patch.FirstName; s.LastName = patch.LastName; s.Email = patch.Email;
-        s.Department = patch.Department; s.Title = patch.Title; s.IsActive = patch.IsActive;
+        s.Department = patch.Department; s.Title = patch.Title; s.IsActive = patch.IsActive; s.IsFaculty = patch.IsFaculty;
         await _db.SaveChangesAsync(ct); return s;
     }
 

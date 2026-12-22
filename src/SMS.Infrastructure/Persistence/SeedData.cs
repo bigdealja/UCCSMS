@@ -23,16 +23,19 @@ public static class SeedData
         var c2 = new Course { Code = "CS102", Title = "Data Structures", Credits = 3, Programme = prog };
         db.AddRange(campus, school, prog, term, c1, c2);
 
+        // Student numbers follow UCC's YYYYNNNN scheme (start year + running series). The first row keeps
+        // a number "imported from Aeorion" (an earlier intake year) to show that migrated IDs are preserved;
+        // the rest are current-intake numbers. E-mails use the institutional @stu.ucc.edu.jm domain.
         string[,] people = {
-            {"S0001","Ada","Lovelace"}, {"S0002","Alan","Turing"}, {"S0003","Grace","Hopper"},
-            {"S0004","Linus","Torvalds"}, {"S0005","Margaret","Hamilton"}
+            {"20245429","Ada","Lovelace"}, {"20260001","Alan","Turing"}, {"20260002","Grace","Hopper"},
+            {"20260003","Linus","Torvalds"}, {"20260004","Margaret","Hamilton"}
         };
         var students = new List<Student>();
         for (int i = 0; i < people.GetLength(0); i++)
         {
             var s = new Student {
                 StudentNumber = people[i,0], FirstName = people[i,1], LastName = people[i,2],
-                Email = $"{people[i,1].ToLower()}@example.edu", Status = StudentStatus.Active, Programme = prog };
+                Email = $"{people[i,1].ToLower()}.{people[i,2].ToLower()}@stu.ucc.edu.jm", Status = StudentStatus.Active, Programme = prog };
             students.Add(s); db.Students.Add(s);
         }
         await db.SaveChangesAsync(ct);
@@ -70,8 +73,9 @@ public static class SeedData
             new FinancialTransaction { StudentId = students[0].Id, Type = TransactionType.Payment, Amount = -90000m, Method = PaymentMethod.Card, Reference = "RCPT-1001", Description = "Part payment", PostedUtc = DateTimeOffset.UtcNow.AddDays(-5) });
 
         // Teachers / staff
-        var t1 = new StaffFaculty { StaffNumber = "T001", FirstName = "Donald", LastName = "Knuth", Email = "dknuth@example.edu", Department = "Computer Science", Title = "Professor" };
-        var t2 = new StaffFaculty { StaffNumber = "T002", FirstName = "Barbara", LastName = "Liskov", Email = "bliskov@example.edu", Department = "Computer Science", Title = "Lecturer" };
+        // Teaching faculty use the @faculty.ucc.edu.jm domain (administrative staff would use @ucc.edu.jm).
+        var t1 = new StaffFaculty { StaffNumber = "T001", FirstName = "Donald", LastName = "Knuth", Email = "donald.knuth@faculty.ucc.edu.jm", Department = "Computer Science", Title = "Professor", IsFaculty = true };
+        var t2 = new StaffFaculty { StaffNumber = "T002", FirstName = "Barbara", LastName = "Liskov", Email = "barbara.liskov@faculty.ucc.edu.jm", Department = "Computer Science", Title = "Lecturer", IsFaculty = true };
         db.StaffFaculty.AddRange(t1, t2);
 
         // Notices
@@ -83,7 +87,7 @@ public static class SeedData
 
         // Notification delivery log (demo) — no external provider configured, so these are "Logged".
         db.NotificationOutbox.AddRange(
-            new NotificationOutbox { Channel = DeliveryChannel.Email, To = "grace@student.ucc.edu", Subject = "Outstanding balance reminder", Body = "Your account has an outstanding balance. Please settle before registration.", Status = DeliveryStatus.Logged, Provider = "None", SentUtc = DateTimeOffset.UtcNow.AddHours(-26) },
+            new NotificationOutbox { Channel = DeliveryChannel.Email, To = "grace.hopper@stu.ucc.edu.jm", Subject = "Outstanding balance reminder", Body = "Your account has an outstanding balance. Please settle before registration.", Status = DeliveryStatus.Logged, Provider = "None", SentUtc = DateTimeOffset.UtcNow.AddHours(-26) },
             new NotificationOutbox { Channel = DeliveryChannel.Sms, To = "+1 876 555 0142", Body = "UCC: Exam timetable is now published. Check your student portal.", Status = DeliveryStatus.Logged, Provider = "None", SentUtc = DateTimeOffset.UtcNow.AddHours(-3) });
         await db.SaveChangesAsync(ct);
 

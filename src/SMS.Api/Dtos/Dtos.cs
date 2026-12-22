@@ -3,8 +3,10 @@ namespace SMS.Api.Dtos;
 public record StudentDto(int Id, string StudentNumber, string FirstName, string LastName,
                          string? Email, string Status, int ProgrammeId);
 
-public record UpsertStudentDto(string StudentNumber, string FirstName, string LastName,
-                               string? Email, string Status, int ProgrammeId, string? DateOfBirth);
+// StudentNumber and Email are optional: leave blank to auto-generate. Supply StudentNumber to preserve
+// an imported (e.g. Aeorion) ID. IntakeYear seeds the YYYYNNNN number when generating (default: current year).
+public record UpsertStudentDto(string? StudentNumber, string FirstName, string LastName,
+                               string? Email, string Status, int ProgrammeId, string? DateOfBirth, int? IntakeYear = null);
 
 public record PagedResult<T>(IReadOnlyList<T> Items, int Total, int Page, int PageSize);
 

@@ -42,6 +42,7 @@ using SMS.Infrastructure.Reporting;
 using SMS.Application.Messaging;
 using SMS.Infrastructure.Messaging;
 using SMS.Infrastructure.Thesis;
+using SMS.Infrastructure.Identity;
 using SMS.Application.Hr;
 using SMS.Infrastructure.Hr;
 using SMS.Application.Ai;
@@ -141,6 +142,8 @@ public static class DependencyInjection
         services.AddScoped<GraduationService>();
         services.AddScoped<ReportingService>();
         services.AddScoped<ThesisService>();
+        services.Configure<IdentityOptions>(config.GetSection("Identity"));
+        services.AddScoped<IdentifierService>();
         services.AddScoped<BillingService>();
         services.AddScoped<DegreeAuditService>();
         services.AddScoped<StudentPortalService>();
