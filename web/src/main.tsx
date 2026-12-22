@@ -1,6 +1,7 @@
-import React, { useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import ReactDOM from 'react-dom/client'
-import { BrowserRouter, Routes, Route, Link, NavLink } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, NavLink } from 'react-router-dom'
+import { api } from './api'
 import StudentsPage from './pages/StudentsPage'
 import AdmissionsPage from './pages/AdmissionsPage'
 import DashboardPage from './pages/DashboardPage'
@@ -43,8 +44,127 @@ import NotificationsPage from './pages/NotificationsPage'
 import TeachersPage from './pages/TeachersPage'
 import './index.css'
 
+/** Shape of GET /api/access/me — drives every bit of UI gating below. */
+type Me = {
+  user: string | null
+  roles: string[]
+  permissions: string[]
+  devAuth: boolean
+  impersonatableRoles: string[]
+}
+
+/** A permission requirement: a single key, or any-of a list, or undefined = always visible. */
+type Perm = string | string[] | undefined
+
+type NavItem = { to: string; label: string; perm?: Perm; end?: boolean; element: React.ReactElement }
+type NavSection = { title: string; items: NavItem[] }
+
+/**
+ * Single source of truth for the sidebar AND the routes. Each entry carries the permission that
+ * gates it, so a menu item and its page can never drift apart: hide the link, guard the route,
+ * both read the same rule. `perm` undefined means "any authenticated user".
+ */
+const NAV: NavSection[] = [
+  { title: 'Main', items: [
+    { to: '/', label: 'Dashboard', end: true, element: <DashboardPage /> },
+    { to: '/portal', label: 'My Portal', perm: 'portal.use', element: <StudentPortalPage /> },
+  ]},
+  { title: 'Admissions & Students', items: [
+    { to: '/admissions', label: 'Admissions & CRM', perm: 'admissions.read', element: <AdmissionsPage /> },
+    { to: '/students', label: 'Students', perm: 'students.read', element: <StudentsPage /> },
+    { to: '/advisement', label: 'Advisement', perm: 'curriculum.read', element: <AdvisementPage /> },
+    { to: '/degree-audit', label: 'Degree Audit', perm: 'curriculum.read', element: <DegreeAuditPage /> },
+    { to: '/transcript', label: 'Transcript', perm: 'transcripts.read', element: <TranscriptPage /> },
+    { to: '/graduation', label: 'Graduation', perm: 'graduation.read', element: <GraduationPage /> },
+    { to: '/thesis', label: 'Thesis Supervision', perm: 'thesis.read', element: <ThesisPage /> },
+  ]},
+  { title: 'Academics', items: [
+    { to: '/gradebook', label: 'Gradebook', perm: 'grades.read', element: <GradebookPage /> },
+    { to: '/grade-import', label: 'Grade Import', perm: 'grades.import', element: <GradeImportPage /> },
+    { to: '/registration', label: 'Registration', perm: 'registration.read', element: <RegistrationPage /> },
+    { to: '/grading', label: 'Grade Schemes', perm: 'grades.read', element: <GradingPage /> },
+    { to: '/grade-governance', label: 'Grade Governance', perm: ['grades.change.propose', 'grades.change.approve'], element: <GradeGovernancePage /> },
+    { to: '/evaluations', label: 'Evaluations', perm: ['evaluations.read', 'evaluations.submit', 'evaluations.manage'], element: <EvaluationsPage /> },
+    { to: '/timetable', label: 'Timetable', perm: 'timetable.read', element: <TimetablePage /> },
+    { to: '/calendar', label: 'Academic Calendar', perm: 'calendar.read', element: <CalendarPage /> },
+    { to: '/attendance', label: 'Attendance', perm: 'attendance.read', element: <AttendancePage /> },
+  ]},
+  { title: 'Examinations', items: [
+    { to: '/exams', label: 'Examinations', perm: 'exams.manage', element: <ExamsPage /> },
+    { to: '/exam-scheduling', label: 'Exam Scheduling', perm: 'exams.schedule', element: <ExamSchedulingPage /> },
+    { to: '/examiners', label: 'External Examiners', perm: 'examiners.manage', element: <ExaminersPage /> },
+    { to: '/question-papers', label: 'Question Papers', perm: 'papers.manage', element: <QuestionPapersPage /> },
+    { to: '/scripts', label: 'Scripts & Custody', perm: 'scripts.manage', element: <ScriptsPage /> },
+    { to: '/assessment-ops', label: 'Assessment Ops', perm: 'exams.manage', element: <AssessmentOpsPage /> },
+  ]},
+  { title: 'Student Services', items: [
+    { to: '/student-services', label: 'Student Services', perm: 'studentservices.read', element: <StudentServicesPage /> },
+    { to: '/documents', label: 'Documents', perm: 'documents.read', element: <DocumentsPage /> },
+    { to: '/cases', label: 'Cases', perm: 'cases.read', element: <CasesPage /> },
+    { to: '/finance', label: 'Finance', perm: 'finance.read', element: <FinancePage /> },
+    { to: '/billing', label: 'Student Accounts', perm: 'billing.read', element: <BillingPage /> },
+    { to: '/payroll', label: 'Exam-Work Pay', perm: 'payroll.manage', element: <PayrollPage /> },
+  ]},
+  { title: 'People & Comms', items: [
+    { to: '/teachers', label: 'Teachers & Staff', perm: 'staff.read', element: <TeachersPage /> },
+    { to: '/faculty-workload', label: 'Faculty Workload', perm: 'workload.read', element: <FacultyWorkloadPage /> },
+    { to: '/notices', label: 'Notices', perm: 'notices.read', element: <NoticesPage /> },
+    { to: '/notifications', label: 'Notifications', perm: 'notifications.read', element: <NotificationsPage /> },
+  ]},
+  { title: 'System', items: [
+    { to: '/analytics', label: 'Reports & Analytics', perm: 'reports.read', element: <AnalyticsPage /> },
+    { to: '/assistant', label: 'Assistant', perm: 'assistant.use', element: <AssistantPage /> },
+    { to: '/access', label: 'Access & Roles', perm: 'admin.manage', element: <AccessPage /> },
+    { to: '/audit', label: 'Audit Trail', perm: 'audit.read', element: <AuditPage /> },
+    { to: '/moodle', label: 'Moodle Sync', perm: 'admin.manage', element: <MoodlePage /> },
+  ]},
+]
+
+/** Routes that aren't sidebar items but still need the same permission guard. */
+const EXTRA_ROUTES: { to: string; perm: Perm; element: React.ReactElement }[] = [
+  { to: '/students/new', perm: 'students.write', element: <StudentForm /> },
+  { to: '/students/:id/edit', perm: 'students.write', element: <StudentForm /> },
+]
+
+function getCookie(name: string): string | null {
+  const m = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'))
+  return m ? decodeURIComponent(m[1]) : null
+}
+
+function AccessDenied() {
+  return (
+    <div className="card" style={{ maxWidth: 560, margin: '40px auto', textAlign: 'center' }}>
+      <h2 style={{ marginTop: 0 }}>No access</h2>
+      <p className="muted-text">Your role doesn’t include permission to view this page. If you believe
+        this is a mistake, contact an administrator to adjust your role.</p>
+    </div>
+  )
+}
+
 function Shell() {
   const [collapsed, setCollapsed] = useState(false)
+  const [me, setMe] = useState<Me | null>(null)
+  const [loaded, setLoaded] = useState(false)
+
+  useEffect(() => {
+    api.get<Me>('/api/access/me').then(setMe).catch(() => setMe(null)).finally(() => setLoaded(true))
+  }, [])
+
+  const perms = useMemo(() => new Set(me?.permissions ?? []), [me])
+  const can = (perm: Perm) =>
+    perm === undefined ? true : Array.isArray(perm) ? perm.some(p => perms.has(p)) : perms.has(perm)
+
+  const primaryRole = me?.roles?.[0] ?? 'Guest'
+  const initials = primaryRole.replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase() || '··'
+  const currentDevRole = getCookie('devRole') ?? 'Admin'
+
+  function switchRole(role: string) {
+    document.cookie = `devRole=${encodeURIComponent(role)}; path=/; max-age=31536000`
+    window.location.assign('/')   // reset to dashboard so we never land on a now-forbidden page
+  }
+
+  if (!loaded) return <div style={{ padding: 28, color: '#64748b' }}>Loading…</div>
+
   return (
     <div className={'app' + (collapsed ? ' sidebar-hidden' : '')}>
       <aside className="sidebar">
@@ -55,106 +175,46 @@ function Shell() {
           UCCSMS
         </div>
         <div className="profile">
-          <span className="avatar">AD</span>
-          <span className="who"><span>Welcome,</span><strong>Administrator</strong></span>
+          <span className="avatar">{initials}</span>
+          <span className="who"><span>Signed in as</span><strong>{primaryRole}</strong></span>
         </div>
         <nav>
-          <div className="nav-section">Main</div>
-          <NavLink to="/" end>Dashboard</NavLink>
-          <NavLink to="/portal">My Portal</NavLink>
-          <div className="nav-section">Admissions &amp; Students</div>
-          <NavLink to="/admissions">Admissions &amp; CRM</NavLink>
-          <NavLink to="/students">Students</NavLink>
-          <NavLink to="/advisement">Advisement</NavLink>
-          <NavLink to="/degree-audit">Degree Audit</NavLink>
-          <NavLink to="/transcript">Transcript</NavLink>
-          <NavLink to="/graduation">Graduation</NavLink>
-          <NavLink to="/thesis">Thesis Supervision</NavLink>
-          <div className="nav-section">Academics</div>
-          <NavLink to="/gradebook">Gradebook</NavLink>
-          <NavLink to="/grade-import">Grade Import</NavLink>
-          <NavLink to="/registration">Registration</NavLink>
-          <NavLink to="/grading">Grade Schemes</NavLink>
-          <NavLink to="/grade-governance">Grade Governance</NavLink>
-          <NavLink to="/evaluations">Evaluations</NavLink>
-          <NavLink to="/timetable">Timetable</NavLink>
-          <NavLink to="/calendar">Academic Calendar</NavLink>
-          <NavLink to="/attendance">Attendance</NavLink>
-          <div className="nav-section">Examinations</div>
-          <NavLink to="/exams">Examinations</NavLink>
-          <NavLink to="/exam-scheduling">Exam Scheduling</NavLink>
-          <NavLink to="/examiners">External Examiners</NavLink>
-          <NavLink to="/question-papers">Question Papers</NavLink>
-          <NavLink to="/scripts">Scripts &amp; Custody</NavLink>
-          <NavLink to="/assessment-ops">Assessment Ops</NavLink>
-          <div className="nav-section">Student Services</div>
-          <NavLink to="/student-services">Student Services</NavLink>
-          <NavLink to="/documents">Documents</NavLink>
-          <NavLink to="/cases">Cases</NavLink>
-          <NavLink to="/finance">Finance</NavLink>
-          <NavLink to="/billing">Student Accounts</NavLink>
-          <NavLink to="/payroll">Exam-Work Pay</NavLink>
-          <div className="nav-section">People &amp; Comms</div>
-          <NavLink to="/teachers">Teachers &amp; Staff</NavLink>
-          <NavLink to="/faculty-workload">Faculty Workload</NavLink>
-          <NavLink to="/notices">Notices</NavLink>
-          <NavLink to="/notifications">Notifications</NavLink>
-          <div className="nav-section">System</div>
-          <NavLink to="/analytics">Reports &amp; Analytics</NavLink>
-          <NavLink to="/assistant">Assistant</NavLink>
-          <NavLink to="/access">Access &amp; Roles</NavLink>
-          <NavLink to="/audit">Audit Trail</NavLink>
-          <NavLink to="/moodle">Moodle Sync</NavLink>
+          {NAV.map(section => {
+            const items = section.items.filter(i => can(i.perm))
+            if (items.length === 0) return null   // hide a section whose items are all forbidden
+            return (
+              <React.Fragment key={section.title}>
+                <div className="nav-section">{section.title}</div>
+                {items.map(i => <NavLink key={i.to} to={i.to} end={i.end}>{i.label}</NavLink>)}
+              </React.Fragment>
+            )
+          })}
         </nav>
       </aside>
       <div className="main-col">
       <header className="topbar">
         <button className="burger" onClick={() => setCollapsed(c => !c)} title="Toggle menu" aria-label="Toggle menu">&#9776;</button>
-        <div className="user"><span className="avatar">AD</span>Administrator</div>
+        <div className="topbar-right">
+          {me?.devAuth && (
+            <label className="viewas" title="Development only — impersonate a role to preview its view">
+              View as
+              <select value={currentDevRole} onChange={e => switchRole(e.target.value)}>
+                {(me.impersonatableRoles ?? []).map(r => <option key={r} value={r}>{r}</option>)}
+              </select>
+            </label>
+          )}
+          <div className="user"><span className="avatar">{initials}</span>{primaryRole}</div>
+        </div>
       </header>
       <main className="content">
         <Routes>
-          <Route path="/" element={<DashboardPage />} />
-          <Route path="/analytics" element={<AnalyticsPage />} />
-          <Route path="/portal" element={<StudentPortalPage />} />
-          <Route path="/admissions" element={<AdmissionsPage />} />
-          <Route path="/students" element={<StudentsPage />} />
-          <Route path="/students/new" element={<StudentForm />} />
-          <Route path="/students/:id/edit" element={<StudentForm />} />
-          <Route path="/advisement" element={<AdvisementPage />} />
-          <Route path="/degree-audit" element={<DegreeAuditPage />} />
-          <Route path="/transcript" element={<TranscriptPage />} />
-          <Route path="/graduation" element={<GraduationPage />} />
-          <Route path="/thesis" element={<ThesisPage />} />
-          <Route path="/gradebook" element={<GradebookPage />} />
-          <Route path="/grade-import" element={<GradeImportPage />} />
-          <Route path="/registration" element={<RegistrationPage />} />
-          <Route path="/moodle" element={<MoodlePage />} />
-          <Route path="/exams" element={<ExamsPage />} />
-          <Route path="/exam-scheduling" element={<ExamSchedulingPage />} />
-          <Route path="/examiners" element={<ExaminersPage />} />
-          <Route path="/question-papers" element={<QuestionPapersPage />} />
-          <Route path="/scripts" element={<ScriptsPage />} />
-          <Route path="/assessment-ops" element={<AssessmentOpsPage />} />
-          <Route path="/grading" element={<GradingPage />} />
-          <Route path="/grade-governance" element={<GradeGovernancePage />} />
-          <Route path="/evaluations" element={<EvaluationsPage />} />
-          <Route path="/assistant" element={<AssistantPage />} />
-          <Route path="/access" element={<AccessPage />} />
-          <Route path="/audit" element={<AuditPage />} />
-          <Route path="/cases" element={<CasesPage />} />
-          <Route path="/documents" element={<DocumentsPage />} />
-          <Route path="/student-services" element={<StudentServicesPage />} />
-          <Route path="/finance" element={<FinancePage />} />
-          <Route path="/billing" element={<BillingPage />} />
-          <Route path="/payroll" element={<PayrollPage />} />
-          <Route path="/timetable" element={<TimetablePage />} />
-          <Route path="/calendar" element={<CalendarPage />} />
-          <Route path="/attendance" element={<AttendancePage />} />
-          <Route path="/teachers" element={<TeachersPage />} />
-          <Route path="/faculty-workload" element={<FacultyWorkloadPage />} />
-          <Route path="/notices" element={<NoticesPage />} />
-          <Route path="/notifications" element={<NotificationsPage />} />
+          {NAV.flatMap(s => s.items).map(i => (
+            <Route key={i.to} path={i.to} element={can(i.perm) ? i.element : <AccessDenied />} />
+          ))}
+          {EXTRA_ROUTES.map(r => (
+            <Route key={r.to} path={r.to} element={can(r.perm) ? r.element : <AccessDenied />} />
+          ))}
+          <Route path="*" element={<AccessDenied />} />
         </Routes>
       </main>
       <footer className="footer">UCC Student Management System — unified admissions, academics, examinations &amp; finance</footer>

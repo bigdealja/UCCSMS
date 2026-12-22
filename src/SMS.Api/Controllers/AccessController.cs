@@ -5,6 +5,7 @@ using SMS.Api.Auth;
 using SMS.Api.Dtos;
 using SMS.Domain.Entities;
 using SMS.Infrastructure.Persistence;
+using SMS.Infrastructure.Security;
 
 namespace SMS.Api.Controllers;
 
@@ -23,7 +24,10 @@ public class AccessController : ControllerBase
         user = User.Identity?.Name,
         roles = User.FindAll(System.Security.Claims.ClaimTypes.Role).Select(c => c.Value)
             .Concat(User.FindAll("role").Select(c => c.Value)).Distinct(),
-        permissions = User.FindAll("permission").Select(c => c.Value).OrderBy(x => x)
+        permissions = User.FindAll("permission").Select(c => c.Value).OrderBy(x => x),
+        // When dev auth is active the UI may offer a "View as" role switcher; never in production.
+        devAuth = User.Identity?.AuthenticationType == DevAuthHandler.SchemeName,
+        impersonatableRoles = Permissions.RoleMap.Keys.OrderBy(x => x)
     });
 
     [HttpGet("permissions")]

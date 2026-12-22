@@ -53,6 +53,24 @@ public class RbacTests
         Assert.Contains("grades.change.approve", perms);
     }
 
+    [Theory]
+    [InlineData("Student", null, "Student")]       // cookie honoured
+    [InlineData(null, "Lecturer", "Lecturer")]     // header honoured when no cookie
+    [InlineData("Dean", "Student", "Dean")]        // cookie wins over header
+    [InlineData(null, null, "Admin")]              // nothing requested -> Admin
+    [InlineData("NotARole", null, "Admin")]        // unknown role rejected -> Admin
+    [InlineData(" ", null, "Admin")]               // blank ignored -> Admin
+    public void DevAuth_resolves_impersonated_role_safely(string? cookie, string? header, string expected)
+        => Assert.Equal(expected, DevAuthHandler.ResolveRole(cookie, header));
+
+    [Fact]
+    public void DevAuth_only_honours_roles_that_actually_exist()
+    {
+        // Any resolved role must be a seeded role, so impersonation can never conjure permissions.
+        foreach (var role in Permissions.RoleMap.Keys)
+            Assert.Equal(role, DevAuthHandler.ResolveRole(role, null));
+    }
+
     [Fact]
     public async Task Handler_grants_with_permission_claim_and_denies_without()
     {
