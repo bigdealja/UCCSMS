@@ -126,6 +126,14 @@ public static class SeedData
         foreach (var e in await db.Enrollments.Where(e => e.CourseId == c2.Id && e.TermId == term.Id).ToListAsync(ct))
         { e.CourseSectionId = sec102.Id; e.Status = EnrollmentStatus.Registered; }
 
+        // A currently-registered (ungraded) cohort so both finals have candidates to seat, with Grace
+        // registered in BOTH courses — the automatic timetable generator must place the two exams in
+        // different sittings to avoid her clash (and the seeded same-time exams make the clash check show it).
+        db.Enrollments.AddRange(
+            new Enrollment { StudentId = students[2].Id, CourseId = c1.Id, TermId = term.Id, CourseSectionId = sec101.Id, Status = EnrollmentStatus.Registered },
+            new Enrollment { StudentId = students[3].Id, CourseId = c1.Id, TermId = term.Id, CourseSectionId = sec101.Id, Status = EnrollmentStatus.Registered },
+            new Enrollment { StudentId = students[2].Id, CourseId = c2.Id, TermId = term.Id, CourseSectionId = sec102.Id, Status = EnrollmentStatus.Registered });
+
         // Billing: an issued, overdue invoice for Linus (triggers an AUTO financial hold), a
         // scholarship credit for Alan, and an instalment plan for Linus.
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
