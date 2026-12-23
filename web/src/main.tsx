@@ -42,6 +42,7 @@ import StudentPortalPage from './pages/StudentPortalPage'
 import NoticesPage from './pages/NoticesPage'
 import NotificationsPage from './pages/NotificationsPage'
 import TeachersPage from './pages/TeachersPage'
+import ApplyPage from './pages/ApplyPage'
 import './index.css'
 
 /** Shape of GET /api/access/me — drives every bit of UI gating below. */
@@ -224,6 +225,17 @@ function Shell() {
 }
 
 
+/** Top level: the public applicant portal lives OUTSIDE the authenticated shell (no login,
+ *  no sidebar); everything else is the staff app behind the shell. */
+function Root() {
+  return (
+    <Routes>
+      <Route path="/apply" element={<ApplyPage />} />
+      <Route path="/*" element={<Shell />} />
+    </Routes>
+  )
+}
+
 ReactDOM.createRoot(document.getElementById('root')!).render(
-  <React.StrictMode><BrowserRouter><Shell /></BrowserRouter></React.StrictMode>
+  <React.StrictMode><BrowserRouter><Root /></BrowserRouter></React.StrictMode>
 )

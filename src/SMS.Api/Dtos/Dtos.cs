@@ -47,6 +47,14 @@ public record ConvertToStudentDto(string StudentNumber);
 
 public record PublicLeadDto(string FirstName, string LastName, string? Email, string? Phone, string? Source, int? ProgrammeOfInterestId);
 
+// ---- Applicant portal (public, no login) ----
+public record PublicApplyDto(string FirstName, string LastName, string Email, string? Phone,
+    string? DateOfBirth, int ProgrammeId, int IntakeTermId, bool IsMatureEntrant = false, bool IsInternational = false);
+public record PublicApplyResultDto(string ApplicationNumber, string Status);
+public record PublicStatusDto(string ApplicationNumber, string ApplicantName, string ProgrammeName,
+    string IntakeName, string Status, string StatusLabel, string NextStep, bool OfferOpen, string? OfferCategory, string OfferResponse);
+public record PublicOfferResponseDto(string ApplicationNumber, string Email, string Response);
+
 public record RoomDto(int Id, string Code, string Name, int CampusId, int Capacity);
 public record UpsertRoomDto(string Code, string Name, int CampusId, int Capacity);
 public record AllocateRoomDto(int RoomId, int Seats);

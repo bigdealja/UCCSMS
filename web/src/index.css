@@ -188,3 +188,38 @@ code { background: #f2f4f6; border: 1px solid var(--line-soft); padding: 2px 6px
   :root { --sidebar-w: 210px; }
   .content { padding: 18px 16px 32px; }
 }
+
+/* ---- Public applicant portal (outside the app shell) ---- */
+.portal { min-height: 100vh; background: var(--bg); }
+.portal-head { background: var(--sidebar); color: #fff; padding: 16px 24px; box-shadow: var(--shadow-sm); }
+.portal-brand { display: flex; align-items: center; gap: 14px; max-width: 760px; margin: 0 auto; }
+.portal-brand .logo { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
+  background: linear-gradient(135deg, var(--teal), var(--teal-600)); flex-shrink: 0; }
+.portal-brand strong { display: block; font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
+.portal-brand span { display: block; color: rgba(255,255,255,.72); font-size: 12.5px; }
+.portal-body { max-width: 760px; margin: 0 auto; padding: 28px 20px 48px; }
+.portal-tabs { display: flex; gap: 10px; margin-bottom: 18px; }
+.portal-tabs button { flex: 0 0 auto; }
+.portal-card { max-width: 640px; }
+.portal-card h2 { margin-top: 0; }
+.portal-foot { text-align: center; margin-top: 22px; color: var(--muted); font-size: 13px; }
+.portal-foot a { color: var(--teal-600); font-weight: 600; }
+
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+@media (max-width: 520px) { .form-grid { grid-template-columns: 1fr; } }
+.portal-card label.check { flex-direction: row; align-items: center; justify-content: flex-start; gap: 9px; font-weight: 400; color: var(--ink-2); margin-top: 4px; }
+.portal-card label.check input { width: auto; margin: 0; }
+
+.ok-badge { width: 48px; height: 48px; border-radius: 50%; background: var(--teal); color: #fff;
+  display: grid; place-items: center; font-size: 26px; font-weight: 700; margin-bottom: 8px; }
+.ref-box { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 22px; font-weight: 700;
+  letter-spacing: .06em; color: var(--ink); background: var(--bg); border: 1px dashed var(--teal);
+  border-radius: 10px; padding: 14px 18px; text-align: center; margin: 10px 0 14px; }
+
+.status-card { margin-top: 20px; border: 1px solid var(--line); border-radius: 12px; padding: 18px; background: #fff; }
+.status-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+.status-top strong { font-size: 16px; }
+.status-meta { display: flex; flex-wrap: wrap; gap: 24px; margin: 16px 0; font-size: 14px; color: var(--ink); }
+.next-step { background: var(--bg); border-radius: 8px; padding: 12px 14px; color: var(--ink-2); margin: 0; }
+.offer-actions { margin-top: 16px; border-top: 1px solid var(--line-soft); padding-top: 14px; }
+.offer-btns { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }

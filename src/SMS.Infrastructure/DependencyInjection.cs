@@ -109,6 +109,7 @@ public static class DependencyInjection
         else
             services.AddScoped<ICrmProvider, BuiltInCrmProvider>();
         services.AddScoped<AdmissionsService>();
+        services.AddScoped<ApplicantPortalService>();
 
         // AI is pluggable and OFF by default (data-protection approval required to enable).
         services.Configure<AiOptions>(config.GetSection("Ai"));
