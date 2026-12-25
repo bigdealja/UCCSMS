@@ -9,6 +9,7 @@ import AnalyticsPage from './pages/AnalyticsPage'
 import AssistantPage from './pages/AssistantPage'
 import AccessPage from './pages/AccessPage'
 import AuditPage from './pages/AuditPage'
+import MigrationPage from './pages/MigrationPage'
 import StudentForm from './pages/StudentForm'
 import AdvisementPage from './pages/AdvisementPage'
 import StudentServicesPage from './pages/StudentServicesPage'
@@ -119,6 +120,7 @@ const NAV: NavSection[] = [
     { to: '/access', label: 'Access & Roles', perm: 'admin.manage', element: <AccessPage /> },
     { to: '/audit', label: 'Audit Trail', perm: 'audit.read', element: <AuditPage /> },
     { to: '/moodle', label: 'Moodle Sync', perm: 'admin.manage', element: <MoodlePage /> },
+    { to: '/migration', label: 'Data Migration', perm: 'migration.run', element: <MigrationPage /> },
   ]},
 ]
 

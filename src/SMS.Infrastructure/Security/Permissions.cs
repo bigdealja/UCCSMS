@@ -45,6 +45,7 @@ public static class Permissions
         ("notifications.read", "View the notification delivery log"), ("notifications.send", "Send e-mail/SMS & broadcast notices"),
         ("thesis.read", "View theses & supervision"), ("thesis.manage", "Manage theses, milestones & defenses"), ("thesis.supervise", "Record supervision progress on own theses"),
         ("staff.manage", "Manage teachers/staff"),
+        ("migration.run", "Run legacy (Aeorion) data migration"),
     };
 
     public static readonly Dictionary<string, string[]> RoleMap = new()
@@ -52,7 +53,7 @@ public static class Permissions
         ["Admin"] = All.Select(p => p.Key).ToArray(),
         ["Registrar"] = new[] { "students.read","students.write","admissions.read","admissions.decide","registration.read","registration.write","registration.manage","billing.read","curriculum.read","curriculum.manage","transcripts.read","calendar.read","calendar.manage",
             "grades.read","grades.change.approve","documents.read","documents.write","cases.read","cases.create","cases.approve",
-            "reports.read","pdf.generate","exams.manage","audit.read","examiners.manage","papers.manage","scripts.manage","payroll.manage","studentservices.read","studentservices.manage","attendance.read","attendance.manage","timetable.read","timetable.manage","notices.read","notices.manage","staff.read","staff.manage","workload.read","workload.manage","evaluations.read","evaluations.manage","graduation.read","graduation.manage","notifications.read","notifications.send","thesis.read","thesis.manage" },
+            "reports.read","pdf.generate","exams.manage","audit.read","examiners.manage","papers.manage","scripts.manage","payroll.manage","studentservices.read","studentservices.manage","attendance.read","attendance.manage","timetable.read","timetable.manage","notices.read","notices.manage","staff.read","staff.manage","workload.read","workload.manage","evaluations.read","evaluations.manage","graduation.read","graduation.manage","notifications.read","notifications.send","thesis.read","thesis.manage","migration.run" },
         ["AdmissionsOfficer"] = new[] { "admissions.read","admissions.decide","students.read","documents.read","documents.write","cases.read","cases.create","pdf.generate" },
         ["ExaminationOfficer"] = new[] { "exams.manage","exams.schedule","grades.read","grades.change.propose","cases.read","cases.create","reports.read","pdf.generate","examiners.manage","papers.manage","scripts.manage" },
         ["Lecturer"] = new[] { "grades.read","grades.import","grades.change.propose","cases.read","cases.create","assistant.use","attendance.read","attendance.manage","timetable.read","notices.read","students.read","staff.read","thesis.read","thesis.supervise" },

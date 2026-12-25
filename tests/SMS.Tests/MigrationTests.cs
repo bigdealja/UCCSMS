@@ -166,4 +166,50 @@ public class MigrationTests
         Assert.Equal(lead.Id, app.LeadId);                             // linked by legacy ref
         Assert.Equal(1, report.For("Application").Skipped);
     }
+
+    // Mirrors what the in-app MigrationController does: stage an export directory, dry-run (write
+    // nothing), apply (write), then re-apply (update, not duplicate).
+    [Fact]
+    public async Task Export_directory_dry_run_then_apply_is_idempotent()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "sms-mig-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        try
+        {
+            File.WriteAllText(Path.Combine(dir, "campuses.csv"), "code,name\nMAIN,Main Campus\n");
+            File.WriteAllText(Path.Combine(dir, "schools.csv"), "code,name,campuscode\nSCI,Science,MAIN\n");
+            File.WriteAllText(Path.Combine(dir, "programmes.csv"), "code,name,schoolcode,creditsrequired,level\nBSC-CS,BSc CS,SCI,120,Bachelors\n");
+            File.WriteAllText(Path.Combine(dir, "students.csv"), "studentnumber,firstname,lastname,email,status,programmecode\nS0001,Ada,Lovelace,ada@x.edu,Active,BSC-CS\nS0002,Alan,Turing,,Active,BSC-CS\n");
+
+            // 1) Dry run writes nothing.
+            using (var db = NewDb())
+            {
+                var dry = await new MigrationRunner(db, new CsvLegacySource(dir)).RunAsync(dryRun: true);
+                Assert.True(dry.DryRun);
+                Assert.Equal(2, dry.For("Student").Inserted);
+                Assert.Equal(0, await db.Students.CountAsync());
+            }
+
+            // 2) Apply writes, and 3) re-apply updates rather than duplicating — on the same store.
+            var dbName = Guid.NewGuid().ToString();
+            var opts = new DbContextOptionsBuilder<SmsDbContext>().UseInMemoryDatabase(dbName).Options;
+            using (var db = new SmsDbContext(opts))
+            {
+                var applied = await new MigrationRunner(db, new CsvLegacySource(dir)).RunAsync(dryRun: false);
+                Assert.True(applied.Reconciled);
+                Assert.Equal(2, await db.Students.CountAsync());
+            }
+            // Edit a value in the export, then re-run: no new rows, the change is picked up.
+            File.WriteAllText(Path.Combine(dir, "students.csv"), "studentnumber,firstname,lastname,email,status,programmecode\nS0001,Ada,King,ada@x.edu,Active,BSC-CS\nS0002,Alan,Turing,,Active,BSC-CS\n");
+            using (var db = new SmsDbContext(opts))
+            {
+                var again = await new MigrationRunner(db, new CsvLegacySource(dir)).RunAsync(dryRun: false);
+                Assert.Equal(2, again.For("Student").Updated);
+                Assert.Equal(0, again.For("Student").Inserted);
+                Assert.Equal(2, await db.Students.CountAsync());                 // still two — no duplication
+                Assert.Equal("King", (await db.Students.SingleAsync(s => s.StudentNumber == "S0001")).LastName);
+            }
+        }
+        finally { Directory.Delete(dir, recursive: true); }
+    }
 }
