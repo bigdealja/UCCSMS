@@ -11,6 +11,7 @@ import AccessPage from './pages/AccessPage'
 import AuditPage from './pages/AuditPage'
 import MigrationPage from './pages/MigrationPage'
 import NotificationBell from './components/NotificationBell'
+import ScholarshipsPage from './pages/ScholarshipsPage'
 import StudentForm from './pages/StudentForm'
 import AdvisementPage from './pages/AdvisementPage'
 import StudentServicesPage from './pages/StudentServicesPage'
@@ -107,6 +108,7 @@ const NAV: NavSection[] = [
     { to: '/cases', label: 'Cases', perm: 'cases.read', element: <CasesPage /> },
     { to: '/finance', label: 'Finance', perm: 'finance.read', element: <FinancePage /> },
     { to: '/billing', label: 'Student Accounts', perm: 'billing.read', element: <BillingPage /> },
+    { to: '/scholarships', label: 'Scholarships & Aid', perm: 'scholarships.read', element: <ScholarshipsPage /> },
     { to: '/payroll', label: 'Exam-Work Pay', perm: 'payroll.manage', element: <PayrollPage /> },
   ]},
   { title: 'People & Comms', items: [

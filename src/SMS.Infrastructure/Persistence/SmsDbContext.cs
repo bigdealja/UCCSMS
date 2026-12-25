@@ -75,6 +75,8 @@ public class SmsDbContext : DbContext
     public DbSet<Invoice> Invoices => Set<Invoice>();
     public DbSet<InvoiceLine> InvoiceLines => Set<InvoiceLine>();
     public DbSet<ScholarshipAward> ScholarshipAwards => Set<ScholarshipAward>();
+    public DbSet<ScholarshipScheme> ScholarshipSchemes => Set<ScholarshipScheme>();
+    public DbSet<ScholarshipApplication> ScholarshipApplications => Set<ScholarshipApplication>();
     public DbSet<PaymentPlan> PaymentPlans => Set<PaymentPlan>();
     public DbSet<Installment> Installments => Set<Installment>();
     public DbSet<ProgramRequirement> ProgramRequirements => Set<ProgramRequirement>();
@@ -236,6 +238,14 @@ public class SmsDbContext : DbContext
         b.Entity<Invoice>().Property(x => x.AmountPaid).HasPrecision(18, 2);
         b.Entity<InvoiceLine>().Property(x => x.Amount).HasPrecision(18, 2);
         b.Entity<ScholarshipAward>().Property(x => x.Amount).HasPrecision(18, 2);
+        b.Entity<ScholarshipScheme>().HasQueryFilter(x => !x.IsDeleted);
+        b.Entity<ScholarshipScheme>().Property(x => x.Amount).HasPrecision(18, 2);
+        b.Entity<ScholarshipApplication>().HasQueryFilter(x => !x.IsDeleted);
+        b.Entity<ScholarshipApplication>().Property(x => x.AmountRequested).HasPrecision(18, 2);
+        b.Entity<ScholarshipApplication>().Property(x => x.AmountAwarded).HasPrecision(18, 2);
+        b.Entity<ScholarshipApplication>().HasIndex(x => x.StudentId);
+        b.Entity<ScholarshipApplication>().HasIndex(x => x.SchemeId);
+        b.Entity<ScholarshipApplication>().HasOne(x => x.Award).WithMany().HasForeignKey(x => x.AwardId).OnDelete(DeleteBehavior.NoAction);
         b.Entity<PaymentPlan>().Property(x => x.TotalAmount).HasPrecision(18, 2);
         b.Entity<Installment>().Property(x => x.Amount).HasPrecision(18, 2);
         b.Entity<PaymentIntent>().Property(x => x.Amount).HasPrecision(18, 2);

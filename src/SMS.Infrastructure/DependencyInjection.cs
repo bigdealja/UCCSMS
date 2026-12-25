@@ -148,6 +148,7 @@ public static class DependencyInjection
         services.Configure<IdentityOptions>(config.GetSection("Identity"));
         services.AddScoped<IdentifierService>();
         services.AddScoped<BillingService>();
+        services.AddScoped<SMS.Infrastructure.Scholarships.ScholarshipService>();
 
         // Online payments are provider-agnostic (None | Sandbox | Hosted) — swap the gateway without
         // touching billing. Default None keeps online payments off until a gateway is configured.
