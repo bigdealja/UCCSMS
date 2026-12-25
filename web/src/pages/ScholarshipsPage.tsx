@@ -8,7 +8,7 @@ type App = {
   submittedUtc: string; decidedUtc?: string; awardId?: number
 }
 const fmt = (n: number) => n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-const STATUS_CLASS: Record<string, string> = { Submitted: 'badge warn', UnderReview: 'badge warn', Approved: 'badge', Declined: 'badge err', Withdrawn: 'badge' }
+const STATUS_CLASS: Record<string, string> = { Submitted: 'badge warn', UnderReview: 'badge warn', Approved: 'badge', Declined: 'badge err', Withdrawn: 'badge info' }
 
 export default function ScholarshipsPage() {
   const [perms, setPerms] = useState<string[]>([])

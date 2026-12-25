@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "arial",
+        "createdAt": "2026-12-25T08:15:39.571Z",
+        "reason": "Intentional: matches ucc.edu.jm which uses Arial/Helvetica; the task was to mirror the UCC site brand."
+      }
+    ]
+  }
+}
