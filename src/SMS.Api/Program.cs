@@ -1,4 +1,6 @@
+using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
@@ -54,6 +56,47 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(o =>
 {
     o.SwaggerDoc("v1", new OpenApiInfo { Title = "Student Management System API", Version = "v1" });
+});
+
+// --- RFC 7807 problem responses ---
+// Unhandled exceptions and raw status codes are returned as application/problem+json.
+// Exception details are never serialised to the client (only logged); the developer
+// exception page is used in Development instead.
+builder.Services.AddProblemDetails();
+
+// --- Rate limiting (per authenticated user, else per client IP) ---
+// A fixed window caps request bursts so a single caller cannot exhaust the API. Health
+// probes are never limited. Tune with RateLimit:PermitPerMinute (default 300/min).
+var rateLimitPermit = builder.Configuration.GetValue<int?>("RateLimit:PermitPerMinute") ?? 300;
+builder.Services.AddRateLimiter(o =>
+{
+    o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    o.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(ctx =>
+    {
+        var path = ctx.Request.Path;
+        if (path.StartsWithSegments("/health"))
+            return RateLimitPartition.GetNoLimiter("health");
+        var key = ctx.User?.Identity?.Name
+                  ?? ctx.Connection.RemoteIpAddress?.ToString()
+                  ?? "anonymous";
+        return RateLimitPartition.GetFixedWindowLimiter(key, _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = rateLimitPermit,
+            Window = TimeSpan.FromMinutes(1),
+            QueueLimit = 0
+        });
+    });
+    o.OnRejected = async (ctx, token) =>
+    {
+        ctx.HttpContext.Response.Headers.RetryAfter = "60";
+        await ctx.HttpContext.Response.WriteAsJsonAsync(new
+        {
+            type = "https://tools.ietf.org/html/rfc6585#section-4",
+            title = "Too Many Requests",
+            status = 429,
+            detail = "Rate limit exceeded. Retry after 60 seconds."
+        }, cancellationToken: token);
+    };
 });
 
 // --- Health checks: liveness (process up) + readiness (DB reachable) ---
@@ -121,10 +164,46 @@ builder.Services.AddCors(o => o.AddDefaultPolicy(p =>
 var app = builder.Build();
 
 app.UseForwardedHeaders();         // must run before anything that reads scheme/remote IP
+
+// Error handling: developer page (with stack traces) in Development; RFC 7807
+// problem+json everywhere else, so internal details never reach the client.
+if (app.Environment.IsDevelopment())
+    app.UseDeveloperExceptionPage();
+else
+{
+    app.UseExceptionHandler();
+    app.UseHsts();                 // Strict-Transport-Security (TLS terminated at the proxy)
+}
+app.UseStatusCodePages();          // problem+json for bare 401/403/404/... responses
+
+// Security response headers on every response.
+app.Use(async (ctx, next) =>
+{
+    var h = ctx.Response.Headers;
+    h["X-Content-Type-Options"] = "nosniff";
+    h["X-Frame-Options"] = "DENY";
+    h["Referrer-Policy"] = "no-referrer";
+    h["X-Permitted-Cross-Domain-Policies"] = "none";
+    h["Cross-Origin-Opener-Policy"] = "same-origin";
+    h["Permissions-Policy"] = "geolocation=(), microphone=(), camera=()";
+    // Strict CSP for API responses; a relaxed policy only where Swagger UI needs inline assets.
+    h["Content-Security-Policy"] = ctx.Request.Path.StartsWithSegments("/swagger")
+        ? "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:"
+        : "default-src 'none'; frame-ancestors 'none'; base-uri 'none'";
+    await next();
+});
+
 app.UseSerilogRequestLogging();   // one tidy log line per request, with timing
-app.UseSwagger();
-app.UseSwaggerUI();
+
+// API schema is exposed only outside Production.
+if (!app.Environment.IsProduction())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+
 app.UseCors();
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
@@ -169,6 +248,22 @@ if (app.Environment.IsDevelopment())
     catch (Exception ex)
     {
         app.Logger.LogWarning(ex, "Dev seeding skipped (database not reachable).");
+    }
+}
+else
+{
+    // Production/staging: apply pending EF migrations and seed reference data only
+    // (roles/permissions, grade schemes, case types) — never demo students/cases.
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<SMS.Infrastructure.Persistence.SmsDbContext>();
+    if (db.Database.IsRelational())
+    {
+        app.Logger.LogInformation("Applying database migrations...");
+        await db.Database.MigrateAsync();
+        await SMS.Infrastructure.Grading.GradeSchemeSeeder.EnsureSeededAsync(db);
+        await SMS.Infrastructure.Cases.CaseTypeSeeder.EnsureSeededAsync(db);
+        await SMS.Infrastructure.Security.RoleSeeder.EnsureSeededAsync(db);
+        app.Logger.LogInformation("Migrations applied and reference data seeded.");
     }
 }
 

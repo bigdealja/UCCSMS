@@ -13,6 +13,10 @@ jobs:
       - run: dotnet restore StudentManagementSystem.sln
       - run: dotnet build StudentManagementSystem.sln -c Release --no-restore
       - run: dotnet test StudentManagementSystem.sln -c Release --no-build --verbosity normal
+      # Surface known-vulnerable NuGet dependencies (advisory only, never blocks the build).
+      - name: Scan for vulnerable NuGet packages
+        continue-on-error: true
+        run: dotnet list StudentManagementSystem.sln package --vulnerable --include-transitive
 
   frontend:
     runs-on: ubuntu-latest
@@ -23,3 +27,7 @@ jobs:
         with: { node-version: '22' }
       - run: npm install --no-audit --no-fund
       - run: npm run build
+      # Surface known-vulnerable npm dependencies (advisory only, never blocks the build).
+      - name: Scan for vulnerable npm packages
+        continue-on-error: true
+        run: npm audit --omit=dev
