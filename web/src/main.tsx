@@ -43,6 +43,7 @@ import NoticesPage from './pages/NoticesPage'
 import NotificationsPage from './pages/NotificationsPage'
 import TeachersPage from './pages/TeachersPage'
 import ApplyPage from './pages/ApplyPage'
+import PayPage from './pages/PayPage'
 import './index.css'
 
 /** Shape of GET /api/access/me — drives every bit of UI gating below. */
@@ -231,6 +232,8 @@ function Root() {
   return (
     <Routes>
       <Route path="/apply" element={<ApplyPage />} />
+      <Route path="/pay" element={<PayPage />} />
+      <Route path="/pay/return" element={<PayPage />} />
       <Route path="/*" element={<Shell />} />
     </Routes>
   )

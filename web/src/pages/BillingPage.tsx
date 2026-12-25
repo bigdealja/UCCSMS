@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { api } from '../api'
 
 type Invoice = { id: number; number: string; dueDate: string; status: string; total: number; amountPaid: number; outstanding: number; overdue: boolean }
@@ -16,6 +16,19 @@ export default function BillingPage() {
   const [inv, setInv] = useState({ desc: 'Tuition', amount: '150000', due: '' })
   const [sch, setSch] = useState({ name: '', sponsor: '', amount: '' })
   const [plan, setPlan] = useState({ total: '60000', count: '3', first: '', interval: '30' })
+  const [pay, setPay] = useState<{ enabled: boolean; currency: string }>({ enabled: false, currency: 'JMD' })
+
+  useEffect(() => { api.get<{ enabled: boolean; currency: string }>('/api/payments/config').then(setPay).catch(() => {}) }, [])
+
+  // Online payment: start a checkout and send the payer to the gateway (sandbox page in dev).
+  const payOnline = (purpose: 'Invoice' | 'StudentAccount', opts: { invoiceId?: number; amount: number }) => call(async () => {
+    const r = await api.post<{ redirect: boolean; redirectUrl?: string }>('/api/payments/checkout', {
+      purpose, studentId: +sid, invoiceId: opts.invoiceId ?? null, amount: opts.amount,
+      payerEmail: null, returnUrl: `/pay/return`,
+    })
+    if (r.redirect && r.redirectUrl) window.location.assign(r.redirectUrl)
+    else flash('Payment started.')
+  })
 
   const load = () => call(async () => setAcct(await api.get<Account>(`/api/billing/students/${sid}/account`)))
   const call = async (fn: () => Promise<void>) => { setErr(null); try { await fn() } catch (e) { setErr(stripErr((e as Error).message)) } }
@@ -47,8 +60,10 @@ export default function BillingPage() {
       {acct && <>
         <div className="row">
           <div className="card tile-stat" style={{ flex: 1 }}>
-            <div className="muted-text">Account balance</div>
+            <div className="muted-text">Account balance ({pay.currency})</div>
             <div style={{ fontSize: 30, fontWeight: 700 }} className={acct.balance > 0 ? 'err' : 'ok'}>{fmt(acct.balance)}</div>
+            {pay.enabled && acct.balance > 0 &&
+              <button style={{ marginTop: 10 }} onClick={() => payOnline('StudentAccount', { amount: acct.balance })}>Pay balance online</button>}
           </div>
           <div className="card" style={{ flex: 2 }}>
             <div className="muted-text">Active holds</div>
@@ -65,7 +80,10 @@ export default function BillingPage() {
               {acct.invoices.map(i => <tr key={i.id} className={i.overdue ? 'warning' : ''}>
                 <td>{i.number}</td><td>{i.dueDate}</td><td>{fmt(i.total)}</td><td>{fmt(i.amountPaid)}</td><td>{fmt(i.outstanding)}</td>
                 <td><span className={`badge ${i.status === 'Paid' ? '' : i.overdue ? 'err' : 'warn'}`}>{i.status}</span></td>
-                <td>{i.outstanding > 0 && <button className="link" onClick={() => payInvoice(i)}>Pay full</button>}</td></tr>)}
+                <td>{i.outstanding > 0 && <>
+                  <button className="link" onClick={() => payInvoice(i)}>Pay full</button>
+                  {pay.enabled && <button className="link" onClick={() => payOnline('Invoice', { invoiceId: i.id, amount: i.outstanding })}>Pay online</button>}
+                </>}</td></tr>)}
               {acct.invoices.length === 0 && <tr><td colSpan={7}>No invoices.</td></tr>}
             </tbody>
           </table>

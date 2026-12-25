@@ -45,6 +45,8 @@ using SMS.Infrastructure.Thesis;
 using SMS.Infrastructure.Identity;
 using SMS.Application.Hr;
 using SMS.Infrastructure.Hr;
+using SMS.Application.Payments;
+using SMS.Infrastructure.Payments;
 using SMS.Application.Ai;
 using SMS.Infrastructure.Ai;
 using SMS.Infrastructure.Persistence;
@@ -146,6 +148,18 @@ public static class DependencyInjection
         services.Configure<IdentityOptions>(config.GetSection("Identity"));
         services.AddScoped<IdentifierService>();
         services.AddScoped<BillingService>();
+
+        // Online payments are provider-agnostic (None | Sandbox | Hosted) — swap the gateway without
+        // touching billing. Default None keeps online payments off until a gateway is configured.
+        services.Configure<PaymentOptions>(config.GetSection("Payments"));
+        var payProvider = config.GetSection("Payments")["Provider"] ?? "None";
+        if (string.Equals(payProvider, "Hosted", StringComparison.OrdinalIgnoreCase))
+            services.AddScoped<IPaymentProvider, HostedCheckoutPaymentProvider>();
+        else if (string.Equals(payProvider, "Sandbox", StringComparison.OrdinalIgnoreCase))
+            services.AddScoped<IPaymentProvider, SandboxPaymentProvider>();
+        else
+            services.AddScoped<IPaymentProvider, NullPaymentProvider>();
+        services.AddScoped<PaymentService>();
         services.AddScoped<DegreeAuditService>();
         services.AddScoped<StudentPortalService>();
         services.AddScoped<AcademicRecordService>();

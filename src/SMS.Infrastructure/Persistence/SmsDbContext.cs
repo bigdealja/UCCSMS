@@ -91,6 +91,7 @@ public class SmsDbContext : DbContext
     public DbSet<ThesisSupervision> ThesisSupervisions => Set<ThesisSupervision>();
     public DbSet<ThesisMilestone> ThesisMilestones => Set<ThesisMilestone>();
     public DbSet<ThesisDefense> ThesisDefenses => Set<ThesisDefense>();
+    public DbSet<PaymentIntent> PaymentIntents => Set<PaymentIntent>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -237,6 +238,8 @@ public class SmsDbContext : DbContext
         b.Entity<ScholarshipAward>().Property(x => x.Amount).HasPrecision(18, 2);
         b.Entity<PaymentPlan>().Property(x => x.TotalAmount).HasPrecision(18, 2);
         b.Entity<Installment>().Property(x => x.Amount).HasPrecision(18, 2);
+        b.Entity<PaymentIntent>().Property(x => x.Amount).HasPrecision(18, 2);
+        b.Entity<PaymentIntent>().HasIndex(x => x.Reference).IsUnique();
         b.Entity<PayRate>().HasIndex(x => new { x.WorkType, x.EffectiveFrom });
         b.Entity<WorkClaim>().HasIndex(x => x.Status);
         b.Entity<HousingAssignment>().HasIndex(x => x.StudentId);
