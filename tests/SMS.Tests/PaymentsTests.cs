@@ -8,6 +8,7 @@ using SMS.Domain.Enums;
 using SMS.Infrastructure.Accounting;
 using SMS.Infrastructure.Billing;
 using SMS.Infrastructure.Finance;
+using SMS.Infrastructure.Notifications;
 using SMS.Infrastructure.Payments;
 using SMS.Infrastructure.Persistence;
 using Xunit;
@@ -31,7 +32,7 @@ public class PaymentsTests
         var finance = new FinanceService(db, new NullAccountingProvider());
         var billing = new BillingService(db, finance);
         var opt = Options.Create(new PaymentOptions { Provider = "Sandbox", Currency = "JMD" });
-        var svc = new PaymentService(db, new SandboxPaymentProvider(opt), billing, finance, opt);
+        var svc = new PaymentService(db, new SandboxPaymentProvider(opt), billing, finance, new NotificationService(db), opt);
         return (svc, billing, finance);
     }
 
@@ -143,7 +144,7 @@ public class PaymentsTests
         var finance = new FinanceService(db, new NullAccountingProvider());
         var billing = new BillingService(db, finance);
         var opt = Options.Create(new PaymentOptions { Provider = "None" });
-        var svc = new PaymentService(db, new NullPaymentProvider(), billing, finance, opt);
+        var svc = new PaymentService(db, new NullPaymentProvider(), billing, finance, new NotificationService(db), opt);
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
             svc.InitiateAsync(PaymentPurpose.StudentAccount, 1, null, 100m, null, "/billing"));
     }

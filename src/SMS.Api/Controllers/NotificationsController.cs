@@ -21,8 +21,16 @@ public class NotificationsController : ControllerBase
             n.RefType, n.RefId, n.IsRead, n.CreatedUtc }));
     }
 
+    [HttpGet("unread-count")]
+    public async Task<ActionResult<object>> UnreadCount(CancellationToken ct)
+        => Ok(new { count = await _svc.UnreadCountAsync(User.Identity?.Name, ct) });
+
     [HttpPost("{id:int}/read")]
     public async Task<IActionResult> Read(int id, CancellationToken ct) { await _svc.MarkReadAsync(id, ct); return NoContent(); }
+
+    [HttpPost("read-all")]
+    public async Task<ActionResult<object>> ReadAll(CancellationToken ct)
+        => Ok(new { marked = await _svc.MarkAllReadAsync(User.Identity?.Name, ct) });
 
     /// <summary>Run alert generation now (overdue cases, exam clashes). Intended to be scheduled;
     /// dedupes so repeated runs don't spam the inbox.</summary>

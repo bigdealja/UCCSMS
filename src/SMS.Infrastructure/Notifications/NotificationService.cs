@@ -25,6 +25,31 @@ public class NotificationService
         return n;
     }
 
+    /// <summary>Always creates a notification — for event-driven, per-occurrence messages (a payment
+    /// received, a decision recorded) where each event should surface, unlike the deduped rule alerts.</summary>
+    public async Task<Notification> NotifyAsync(string title, string? body, string category,
+        NotificationSeverity severity, string? refType, int? refId, string? recipient, CancellationToken ct = default)
+    {
+        var n = new Notification { Title = title, Body = body, Category = category, Severity = severity,
+            RefType = refType, RefId = refId, Recipient = recipient };
+        _db.Notifications.Add(n);
+        await _db.SaveChangesAsync(ct);
+        return n;
+    }
+
+    public Task<int> UnreadCountAsync(string? recipient, CancellationToken ct = default) =>
+        _db.Notifications.CountAsync(n => !n.IsRead && (n.Recipient == null || n.Recipient == recipient), ct);
+
+    public async Task<int> MarkAllReadAsync(string? recipient, CancellationToken ct = default)
+    {
+        var mine = await _db.Notifications
+            .Where(n => !n.IsRead && (n.Recipient == null || n.Recipient == recipient)).ToListAsync(ct);
+        var now = DateTimeOffset.UtcNow;
+        foreach (var n in mine) { n.IsRead = true; n.ReadUtc = now; }
+        if (mine.Count > 0) await _db.SaveChangesAsync(ct);
+        return mine.Count;
+    }
+
     public async Task<List<Notification>> InboxAsync(string? recipient, bool unreadOnly, CancellationToken ct = default)
     {
         var q = _db.Notifications.AsNoTracking()

@@ -10,6 +10,7 @@ import AssistantPage from './pages/AssistantPage'
 import AccessPage from './pages/AccessPage'
 import AuditPage from './pages/AuditPage'
 import MigrationPage from './pages/MigrationPage'
+import NotificationBell from './components/NotificationBell'
 import StudentForm from './pages/StudentForm'
 import AdvisementPage from './pages/AdvisementPage'
 import StudentServicesPage from './pages/StudentServicesPage'
@@ -199,6 +200,7 @@ function Shell() {
       <header className="topbar">
         <button className="burger" onClick={() => setCollapsed(c => !c)} title="Toggle menu" aria-label="Toggle menu">&#9776;</button>
         <div className="topbar-right">
+          <NotificationBell />
           {me?.devAuth && (
             <label className="viewas" title="Development only — impersonate a role to preview its view">
               View as

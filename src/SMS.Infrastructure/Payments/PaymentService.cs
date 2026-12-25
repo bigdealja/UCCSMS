@@ -5,6 +5,7 @@ using SMS.Domain.Entities;
 using SMS.Domain.Enums;
 using SMS.Infrastructure.Billing;
 using SMS.Infrastructure.Finance;
+using SMS.Infrastructure.Notifications;
 using SMS.Infrastructure.Persistence;
 
 namespace SMS.Infrastructure.Payments;
@@ -19,10 +20,11 @@ public class PaymentService
     private readonly IPaymentProvider _provider;
     private readonly BillingService _billing;
     private readonly FinanceService _finance;
+    private readonly NotificationService _notify;
     private readonly PaymentOptions _opt;
 
-    public PaymentService(SmsDbContext db, IPaymentProvider provider, BillingService billing, FinanceService finance, IOptions<PaymentOptions> opt)
-    { _db = db; _provider = provider; _billing = billing; _finance = finance; _opt = opt.Value; }
+    public PaymentService(SmsDbContext db, IPaymentProvider provider, BillingService billing, FinanceService finance, NotificationService notify, IOptions<PaymentOptions> opt)
+    { _db = db; _provider = provider; _billing = billing; _finance = finance; _notify = notify; _opt = opt.Value; }
 
     public string ProviderName => _provider.Name;
     public bool Enabled => _provider.IsConfigured;
@@ -129,6 +131,18 @@ public class PaymentService
         intent.Status = PaymentIntentStatus.Succeeded;
         intent.CompletedUtc = DateTimeOffset.UtcNow;
         await _db.SaveChangesAsync(ct);
+
+        // Let the student know, in-app. Personal notifications are keyed by student number (the login name).
+        if (intent.StudentId is int notifyStudentId)
+        {
+            var studentNumber = await _db.Students.AsNoTracking()
+                .Where(s => s.Id == notifyStudentId).Select(s => s.StudentNumber).FirstOrDefaultAsync(ct);
+            if (studentNumber is not null)
+                await _notify.NotifyAsync(
+                    $"Payment received — {intent.Currency} {intent.Amount:N2}",
+                    $"{intent.Description ?? "Your online payment"} has been applied to your account.",
+                    "PaymentReceived", NotificationSeverity.Success, "Student", notifyStudentId, studentNumber, ct);
+        }
     }
 
     public async Task<IntentView?> GetAsync(string reference, CancellationToken ct = default)
