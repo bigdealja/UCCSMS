@@ -21,11 +21,11 @@ export default function ApplyPage() {
       <header className="portal-head">
         <div className="portal-brand">
           <span className="logo">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1 2.7 2.5 6 2.5s6-1.5 6-2.5v-5"/></svg>
+            <img src="/ucc-logo.png" alt="University of the Commonwealth Caribbean" />
           </span>
           <div>
-            <strong>University of the Commonwealth Caribbean</strong>
-            <span>Online Admissions</span>
+            <strong>Online Admissions</strong>
+            <span>Apply to study at UCC</span>
           </div>
         </div>
       </header>

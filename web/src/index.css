@@ -1,40 +1,42 @@
 /* ============================================================================
-   UCCSMS — Gentelella-style admin theme
-   Dark navy sidebar, teal accents, colored dashboard tiles, panel cards.
-   Every page uses these shared classes, so the whole app restyles from here.
+   UCCSMS — University of the Commonwealth Caribbean house theme
+   Brand palette taken from ucc.edu.jm: Oxford navy #002147, royal blue #003DA5,
+   gold #FFC72C, with Arial/Helvetica as the site uses. Every page uses these
+   shared classes, so the whole app restyles from here.
    ========================================================================== */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
 :root {
-  --sidebar: #2A3F54;         /* nav dark navy */
-  --sidebar-dark: #172D44;    /* profile/footer darker */
+  --sidebar: #002147;         /* UCC Oxford navy */
+  --sidebar-dark: #001730;    /* profile/footer darker */
   --sidebar-ink: #E7EAEC;
-  --sidebar-muted: #73879C;
-  --teal: #1ABB9C;            /* primary accent */
-  --teal-600: #169F85;
-  --bg: #F7F7F7;
+  --sidebar-muted: #8EA3BE;
+  --teal: #003DA5;            /* UCC royal blue — primary accent */
+  --teal-600: #002D7A;
+  --gold: #FFC72C;            /* UCC gold accent */
+  --gold-600: #E6B000;
+  --bg: #F4F6FA;
   --panel: #ffffff;
-  --ink: #34495E;
-  --ink-2: #5A6A7E;
-  --muted: #94A3B2;
-  --line: #E6E9ED;
-  --line-soft: #EEF1F4;
-  --blue: #3498DB; --amber: #F39C12; --red: #E74C3C; --purple: #9B59B6;
-  --err: #E74C3C; --err-soft: #fdecea;
-  --warn: #c0932e; --warn-soft: #fff8ec;
-  --ok: #169F85; --ok-soft: #e9f8f4;
-  --ring: rgba(26,187,156,.25);
+  --ink: #1F2A44;
+  --ink-2: #4B5B76;
+  --muted: #8A97AD;
+  --line: #E3E8F0;
+  --line-soft: #EEF2F8;
+  --blue: #2D7DD2; --amber: #F39C12; --red: #c71920; --purple: #5B4B9B;
+  --err: #c71920; --err-soft: #fdeaea;
+  --warn: #9a6a00; --warn-soft: #fff7e6;
+  --ok: #1E7E4F; --ok-soft: #e8f6ee;
+  --ring: rgba(0,61,165,.22);
   --radius: 6px;
-  --shadow-sm: 0 1px 2px rgba(42,63,84,.06), 0 1px 1px rgba(42,63,84,.04);
-  --shadow-md: 0 6px 18px rgba(42,63,84,.12);
-  --sidebar-w: 230px;
+  --shadow-sm: 0 1px 2px rgba(0,33,71,.06), 0 1px 1px rgba(0,33,71,.04);
+  --shadow-md: 0 6px 18px rgba(0,33,71,.12);
+  --sidebar-w: 236px;
 }
 
 * { box-sizing: border-box; }
 html, body { height: 100%; }
 body {
   margin: 0;
-  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: Arial, Helvetica, 'Segoe UI', system-ui, -apple-system, sans-serif;
   color: var(--ink); background: var(--bg); font-size: 14px;
   -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
 }
@@ -51,12 +53,13 @@ body {
 .sidebar::-webkit-scrollbar { width: 7px; }
 .sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,.12); border-radius: 7px; }
 
-/* brand */
+/* brand — white block holding the UCC crest, like the ucc.edu.jm header */
 .sidebar-brand {
   display: flex; align-items: center; gap: 10px;
-  padding: 16px 16px; font-size: 18px; font-weight: 700; color: #fff;
-  border-bottom: 1px solid rgba(255,255,255,.07); letter-spacing: -.01em;
+  padding: 14px 16px; background: #fff;
+  border-bottom: 3px solid var(--gold);
 }
+.sidebar-brand img.crest { width: 100%; max-width: 188px; height: auto; display: block; }
 .sidebar-brand .logo {
   display: grid; place-items: center; width: 32px; height: 32px; border-radius: 7px;
   background: linear-gradient(135deg, var(--teal), var(--teal-600)); flex-shrink: 0;
@@ -66,7 +69,7 @@ body {
 .profile { display: flex; align-items: center; gap: 12px; padding: 16px; border-bottom: 1px solid rgba(255,255,255,.07); }
 .profile .avatar {
   width: 42px; height: 42px; border-radius: 50%; flex-shrink: 0;
-  background: linear-gradient(135deg, var(--teal), #2f8f7d); color: #fff;
+  background: linear-gradient(135deg, var(--teal), var(--teal-600)); color: #fff;
   display: grid; place-items: center; font-weight: 700; font-size: 15px;
 }
 .profile .who span { display: block; color: var(--sidebar-muted); font-size: 11px; }
@@ -82,7 +85,7 @@ body {
 .sidebar nav a:hover { background: rgba(255,255,255,.04); color: #fff; }
 .sidebar nav a.muted { color: #5e6f82; cursor: default; }
 .sidebar nav a.muted:hover { background: none; color: #5e6f82; }
-.sidebar nav a.active { background: linear-gradient(90deg, rgba(26,187,156,.16), transparent); color: #fff; border-left-color: var(--teal); font-weight: 600; }
+.sidebar nav a.active { background: linear-gradient(90deg, rgba(255,199,44,.14), transparent); color: #fff; border-left-color: var(--gold); font-weight: 600; }
 
 /* main column */
 .main-col { flex: 1; display: flex; flex-direction: column; min-width: 0; }
@@ -96,7 +99,7 @@ body {
 .topbar .burger { background: none; border: none; color: var(--ink); font-size: 20px; cursor: pointer; padding: 6px 8px; border-radius: 6px; box-shadow: none; }
 .topbar .burger:hover { background: var(--bg); filter: none; box-shadow: none; }
 .topbar .user { display: flex; align-items: center; gap: 10px; font-weight: 600; color: var(--ink); font-size: 13.5px; }
-.topbar .user .avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, var(--teal), #2f8f7d); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 13px; }
+.topbar .user .avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, var(--teal), var(--teal-600)); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 13px; }
 .topbar-right { display: flex; align-items: center; gap: 18px; }
 .viewas { display: flex; align-items: center; gap: 7px; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
 .viewas select { font-size: 13px; font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 5px 10px; cursor: pointer; }
@@ -156,12 +159,13 @@ body {
 .tile .tile-icon { font-size: 30px; line-height: 1; margin-bottom: 8px; opacity: .95; }
 .tile .tile-num { font-size: 34px; font-weight: 700; line-height: 1.1; }
 .tile .tile-label { font-size: 13px; font-weight: 500; opacity: .92; letter-spacing: .01em; }
-.tile.teal { background: linear-gradient(135deg, #1ABB9C, #16a085); }
-.tile.blue { background: linear-gradient(135deg, #3498DB, #2a80c4); }
-.tile.amber { background: linear-gradient(135deg, #F39C12, #e08e0b); }
-.tile.red { background: linear-gradient(135deg, #E74C3C, #d44332); }
-.tile.purple { background: linear-gradient(135deg, #9B59B6, #8949a5); }
-.tile.alarm { box-shadow: 0 0 0 2px rgba(231,76,60,.35), var(--shadow-sm); }
+/* UCC-family tiles: navy, royal blue, gold-ochre, red, slate-blue */
+.tile.teal { background: linear-gradient(135deg, #013a7a, #002147); }
+.tile.blue { background: linear-gradient(135deg, #2D7DD2, #1f66b8); }
+.tile.amber { background: linear-gradient(135deg, #E3A507, #c98f00); }
+.tile.red { background: linear-gradient(135deg, #c71920, #a3151b); }
+.tile.purple { background: linear-gradient(135deg, #46639e, #374f80); }
+.tile.alarm { box-shadow: 0 0 0 2px rgba(199,25,32,.35), var(--shadow-sm); }
 
 /* ----- Tables ----- */
 .grid { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-sm); font-size: 13.5px; }
@@ -214,12 +218,13 @@ code { background: #f2f4f6; border: 1px solid var(--line-soft); padding: 2px 6px
 
 /* ---- Public applicant portal (outside the app shell) ---- */
 .portal { min-height: 100vh; background: var(--bg); }
-.portal-head { background: var(--sidebar); color: #fff; padding: 16px 24px; box-shadow: var(--shadow-sm); }
-.portal-brand { display: flex; align-items: center; gap: 14px; max-width: 760px; margin: 0 auto; }
-.portal-brand .logo { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
-  background: linear-gradient(135deg, var(--teal), var(--teal-600)); flex-shrink: 0; }
-.portal-brand strong { display: block; font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
-.portal-brand span { display: block; color: rgba(255,255,255,.72); font-size: 12.5px; }
+.portal-head { background: #fff; color: var(--ink); padding: 14px 24px; box-shadow: var(--shadow-sm); border-bottom: 3px solid var(--gold); }
+.portal-brand { display: flex; align-items: center; gap: 16px; max-width: 760px; margin: 0 auto; }
+.portal-brand .logo { display: grid; place-items: center; flex-shrink: 0; }
+.portal-brand .logo img { height: 46px; width: auto; display: block; }
+.portal-brand > div { border-left: 1px solid var(--line); padding-left: 16px; }
+.portal-brand strong { display: block; font-size: 15px; font-weight: 700; color: var(--sidebar); letter-spacing: -.01em; }
+.portal-brand span { display: block; color: var(--ink-2); font-size: 12.5px; }
 .portal-body { max-width: 760px; margin: 0 auto; padding: 28px 20px 48px; }
 .portal-tabs { display: flex; gap: 10px; margin-bottom: 18px; }
 .portal-tabs button { flex: 0 0 auto; }

@@ -176,10 +176,7 @@ function Shell() {
     <div className={'app' + (collapsed ? ' sidebar-hidden' : '')}>
       <aside className="sidebar">
         <div className="sidebar-brand">
-          <span className="logo">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1 2.7 2.5 6 2.5s6-1.5 6-2.5v-5"/></svg>
-          </span>
-          UCCSMS
+          <img className="crest" src="/ucc-logo.png" alt="University of the Commonwealth Caribbean" />
         </div>
         <div className="profile">
           <span className="avatar">{initials}</span>
