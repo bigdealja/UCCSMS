@@ -32,6 +32,15 @@ public class PdfController : ControllerBase
         catch (InvalidOperationException ex) { return NotFound(ex.Message); }
     }
 
+    [SMS.Api.Auth.HasPermission("pdf.generate")]
+    [HttpGet("id-card/{studentId:int}")]
+    public async Task<IActionResult> IdCard(int studentId, CancellationToken ct)
+    {
+        try { await _audit.LogAccessAsync("Download", "StudentIdCard", studentId.ToString(), ct: ct);
+              return File(await _pdf.StudentIdCardAsync(studentId, ct), "application/pdf", $"id-card-{studentId}.pdf"); }
+        catch (InvalidOperationException ex) { return NotFound(ex.Message); }
+    }
+
     [HttpGet("acceptance-letter/{applicationId:int}")]
     public async Task<IActionResult> AcceptanceLetter(int applicationId, CancellationToken ct)
     {

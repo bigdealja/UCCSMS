@@ -155,4 +155,100 @@ public class PdfService
 
     static string Humanize(string pascal) =>
         string.Concat(pascal.Select((ch, i) => i > 0 && char.IsUpper(ch) ? " " + char.ToLower(ch) : char.ToString(char.ToLower(ch)))).Trim();
+
+    const string Ink = "#2A3F54", Teal = "#1ABB9C";
+
+    /// <summary>A printable student ID card (CR80 / credit-card size) with an initials photo panel and a
+    /// scannable Code 39 barcode of the student number — for gate access, library and exam check-in.</summary>
+    public async Task<byte[]> StudentIdCardAsync(int studentId, CancellationToken ct = default)
+    {
+        var s = await _db.Students.AsNoTracking()
+            .Include(x => x.Programme).ThenInclude(p => p.School).ThenInclude(sc => sc.Campus)
+            .FirstOrDefaultAsync(x => x.Id == studentId, ct)
+            ?? throw new InvalidOperationException("Student not found.");
+
+        var initials = string.Concat(new[] { s.FirstName, s.LastName }
+            .Where(n => !string.IsNullOrWhiteSpace(n)).Select(n => char.ToUpperInvariant(n.Trim()[0])));
+        var issued = DateTime.UtcNow;
+        var expires = new DateOnly(issued.Year + 1, 8, 31);   // end of the next academic year
+        var modules = Code39(s.StudentNumber, 1.05f, 2.5f);
+
+        // CR80: 85.6mm x 54mm -> points (1mm = 2.83465pt).
+        return Document.Create(doc =>
+        {
+            doc.Page(page =>
+            {
+                page.Size(new PageSize(242.6f, 153.1f));
+                page.Margin(0);
+                page.Content().Border(1).BorderColor(Teal).Column(col =>
+                {
+                    // Header band
+                    col.Item().Background(Ink).Padding(6).Row(r =>
+                    {
+                        r.RelativeItem().Column(h =>
+                        {
+                            h.Item().Text("UNIVERSITY OF THE").FontColor(Colors.White).Bold().FontSize(8);
+                            h.Item().Text("COMMONWEALTH CARIBBEAN").FontColor(Colors.White).Bold().FontSize(8);
+                        });
+                        r.ConstantItem(70).AlignRight().AlignMiddle().Text("STUDENT ID").FontColor(Teal).Bold().FontSize(8);
+                    });
+
+                    // Body: photo panel + details
+                    col.Item().PaddingHorizontal(8).PaddingTop(6).Row(r =>
+                    {
+                        r.ConstantItem(52).Column(p =>
+                        {
+                            p.Item().Height(50).Background(Teal).AlignCenter().AlignMiddle()
+                                .Text(initials.Length == 0 ? "?" : initials).FontColor(Colors.White).Bold().FontSize(22);
+                            p.Item().PaddingTop(2).AlignCenter().Text(Humanise2(s.Status.ToString())).FontSize(6).FontColor(Colors.Grey.Darken1);
+                        });
+                        r.ConstantItem(8);
+                        r.RelativeItem().Column(d =>
+                        {
+                            d.Item().Text($"{s.FirstName} {s.LastName}").Bold().FontSize(12).FontColor(Ink);
+                            d.Item().PaddingTop(2).Text(t => { t.Span("ID  ").FontSize(7).FontColor(Colors.Grey.Darken1); t.Span(s.StudentNumber).Bold().FontSize(9); });
+                            d.Item().Text(s.Programme?.Name ?? "").FontSize(7.5f).FontColor(Ink);
+                            d.Item().Text($"{s.Programme?.Level}  ·  {s.Programme?.School?.Campus?.Name ?? "UCC"}").FontSize(7).FontColor(Colors.Grey.Darken1);
+                            d.Item().PaddingTop(3).Text($"Issued {issued:MMM yyyy}   ·   Valid thru {expires:MMM yyyy}").FontSize(6.5f).FontColor(Colors.Grey.Darken1);
+                        });
+                    });
+
+                    // Barcode
+                    col.Item().PaddingHorizontal(8).PaddingTop(4).Height(22).Row(r =>
+                    {
+                        foreach (var (bar, w) in modules) r.ConstantItem(w).Background(bar ? "#000000" : Colors.White);
+                    });
+                    col.Item().PaddingBottom(3).AlignCenter().Text(s.StudentNumber).FontSize(7).LetterSpacing(0.08f).FontColor(Ink);
+                });
+            });
+        }).GeneratePdf();
+    }
+
+    static string Humanise2(string s) => string.Concat(s.Select((ch, i) => i > 0 && char.IsUpper(ch) ? " " + ch : ch.ToString()));
+
+    // ---- Code 39 (no dependency): encodes [0-9 A-Z - . space], wrapped in the '*' start/stop guard. ----
+    static readonly Dictionary<char, string> C39 = new()
+    {
+        ['0']="nnnwwnwnn",['1']="wnnwnnnnw",['2']="nnwwnnnnw",['3']="wnwwnnnnn",['4']="nnnwwnnnw",
+        ['5']="wnnwwnnnn",['6']="nnwwwnnnn",['7']="nnnwnnwnw",['8']="wnnwnnwnn",['9']="nnwwnnwnn",
+        ['A']="wnnnnwnnw",['B']="nnwnnwnnw",['C']="wnwnnwnnn",['D']="nnnnwwnnw",['E']="wnnnwwnnn",
+        ['F']="nnwnwwnnn",['G']="nnnnnwwnw",['H']="wnnnnwwnn",['I']="nnwnnwwnn",['J']="nnnnwwwnn",
+        ['K']="wnnnnnnww",['L']="nnwnnnnww",['M']="wnwnnnnwn",['N']="nnnnwnnww",['O']="wnnnwnnwn",
+        ['P']="nnwnwnnwn",['Q']="nnnnnnwww",['R']="wnnnnnwwn",['S']="nnwnnnwwn",['T']="nnnnwnwwn",
+        ['U']="wwnnnnnnw",['V']="nwwnnnnnw",['W']="wwwnnnnnn",['X']="nwnnwnnnw",['Y']="wwnnwnnnn",
+        ['Z']="nwwnwnnnn",['-']="nwnnnnwnw",['.']="wwnnnnwnn",[' ']="nwwnnnwnn",['*']="nwnnwnwnn",
+    };
+
+    static List<(bool bar, float w)> Code39(string text, float narrow, float wide)
+    {
+        var mods = new List<(bool, float)>();
+        var data = "*" + new string((text ?? "").ToUpperInvariant().Where(c => C39.ContainsKey(c) && c != '*').ToArray()) + "*";
+        for (int i = 0; i < data.Length; i++)
+        {
+            var pat = C39[data[i]];
+            for (int e = 0; e < 9; e++) mods.Add((e % 2 == 0, pat[e] == 'w' ? wide : narrow));
+            if (i < data.Length - 1) mods.Add((false, narrow));   // inter-character gap
+        }
+        return mods;
+    }
 }

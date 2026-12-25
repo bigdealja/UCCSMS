@@ -47,6 +47,7 @@ export default function StudentsPage() {
               <td className="actions">
                 <Link to={`/students/${s.id}/edit`}>Edit</Link>
                 <a href={`/api/pdf/transcript/${s.id}`} target="_blank" rel="noreferrer">Transcript</a>
+                <a href={`/api/pdf/id-card/${s.id}`} target="_blank" rel="noreferrer">ID card</a>
                 <button className="link danger" onClick={() => remove(s.id, `${s.firstName} ${s.lastName}`)}>Delete</button>
               </td>
             </tr>

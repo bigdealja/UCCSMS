@@ -53,4 +53,24 @@ public class PdfTests
 
         AssertIsPdf(await Svc(db).AcceptanceLetterAsync(5));
     }
+
+    [Fact]
+    public async Task Generates_a_student_id_card_pdf()
+    {
+        using var db = NewDb();
+        var campus = new Campus { Id = 1, Code = "MAIN", Name = "Kingston Main" };
+        var school = new School { Id = 1, Code = "SCI", Name = "Computing", Campus = campus };
+        var prog = new Programme { Id = 1, Code = "BSC", Name = "BSc Computer Science", Level = ProgrammeLevel.Bachelors, School = school };
+        db.Students.Add(new Student { Id = 1, StudentNumber = "20260003", FirstName = "Linus", LastName = "Torvalds", Programme = prog, Status = StudentStatus.Active });
+        await db.SaveChangesAsync();
+
+        AssertIsPdf(await Svc(db).StudentIdCardAsync(1));
+    }
+
+    [Fact]
+    public async Task Id_card_rejects_unknown_student()
+    {
+        using var db = NewDb();
+        await Assert.ThrowsAsync<InvalidOperationException>(() => Svc(db).StudentIdCardAsync(999));
+    }
 }
