@@ -1,9 +1,23 @@
-import { useEffect, useMemo, useState } from 'react'
+import { Fragment, useEffect, useMemo, useState } from 'react'
 import { api } from '../api'
 
-type SpecRow = { file: string; required: boolean; columns: string[] }
+type Field = { name: string; hint: string; example: string }
+type SpecRow = { file: string; required: boolean; columns: string[]; fields: Field[] }
 type Result = { entity: string; source: number; inserted: number; updated: number; skipped: number; loaded: number; errors: string[] }
 type Report = { dryRun: boolean; reconciled: boolean; acceptedFiles: string[]; ignoredFiles: string[]; results: Result[]; text: string }
+
+const csvCell = (v: string) => /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v
+function triggerDownload(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 1500)
+}
+// Build a blank template (header row only) on the client, so it works offline and in the demo.
+function downloadTemplate(row: SpecRow) {
+  const header = row.fields.map(f => csvCell(f.name)).join(',') + '\r\n'
+  triggerDownload(new Blob([header], { type: 'text/csv;charset=utf-8' }), row.file)
+}
 
 export default function MigrationPage() {
   const [spec, setSpec] = useState<SpecRow[]>([])
@@ -12,6 +26,7 @@ export default function MigrationPage() {
   const [busy, setBusy] = useState<'preview' | 'apply' | null>(null)
   const [err, setErr] = useState<string | null>(null)
   const [openErrors, setOpenErrors] = useState<string | null>(null)
+  const [guide, setGuide] = useState<string | null>(null)
 
   useEffect(() => { api.get<SpecRow[]>('/api/migration/spec').then(setSpec).catch(() => {}) }, [])
 
@@ -37,17 +52,72 @@ export default function MigrationPage() {
 
   return (
     <div>
-      <h2>Data Migration <span className="muted-text" style={{ fontWeight: 400, fontSize: 15 }}>— from legacy Aeorion</span></h2>
+      <h2>Data Import <span className="muted-text" style={{ fontWeight: 400, fontSize: 15 }}>— bulk upload &amp; Aeorion migration</span></h2>
       <p className="muted-text" style={{ maxWidth: 760 }}>
-        Upload the CSV export from Aeorion, run a <b>dry run</b> to see exactly what would be created or updated,
-        then <b>apply</b> it. Records are matched by natural key (codes, student numbers, application numbers),
-        so the migration is safe to re-run — existing rows are updated, never duplicated.
+        Download the blank CSV templates, fill them in a spreadsheet, then upload them here.
+        Run a <b>dry run</b> to see exactly what would be created or updated, then <b>apply</b>.
+        Records are matched by natural key (codes, student numbers, application numbers), so the
+        import is safe to re-run — existing rows are updated, never duplicated.
       </p>
       {err && <p className="error">{err}</p>}
 
+      <div className="card">
+        <h3>1 · Download the CSV templates</h3>
+        <p className="muted-text" style={{ marginTop: 0 }}>
+          Each template has the exact header row the importer expects. Fill in your data below the headers,
+          save as CSV, and upload in step&nbsp;2. Templates are optional per entity — only prepare what you have.
+          Load order matters: later files reference codes from earlier ones.
+        </p>
+        <div style={{ marginBottom: 12 }}>
+          <a href="/api/migration/templates.zip">
+            <button type="button">⬇ Download all templates (.zip)</button>
+          </a>
+        </div>
+        <table className="grid">
+          <thead><tr><th>#</th><th>File</th><th>Fields</th><th>Template</th></tr></thead>
+          <tbody>
+            {spec.map((s, i) => (
+              <Fragment key={s.file}>
+                <tr>
+                  <td className="muted-text">{i + 1}</td>
+                  <td><code>{s.file}</code>{s.required && <span className="badge err" style={{ marginLeft: 6 }}>required</span>}</td>
+                  <td style={{ fontSize: 12.5 }}>
+                    {s.columns.join(', ')}
+                    <button className="link" style={{ marginLeft: 6 }}
+                      onClick={() => setGuide(guide === s.file ? null : s.file)}>
+                      {guide === s.file ? 'hide guide' : 'field guide'}
+                    </button>
+                  </td>
+                  <td><button className="link" onClick={() => downloadTemplate(s)}>⬇ {s.file}</button></td>
+                </tr>
+                {guide === s.file && (
+                  <tr>
+                    <td></td>
+                    <td colSpan={3} style={{ background: 'var(--line-soft)' }}>
+                      <table style={{ width: '100%', fontSize: 12.5, borderCollapse: 'collapse' }}>
+                        <thead><tr style={{ textAlign: 'left', color: 'var(--ink-2)' }}><th style={{ padding: '4px 8px' }}>Column</th><th style={{ padding: '4px 8px' }}>What to enter</th><th style={{ padding: '4px 8px' }}>Example</th></tr></thead>
+                        <tbody>
+                          {s.fields.map(f => (
+                            <tr key={f.name}>
+                              <td style={{ padding: '4px 8px' }}><code>{f.name}</code></td>
+                              <td style={{ padding: '4px 8px' }}>{f.hint}</td>
+                              <td style={{ padding: '4px 8px', color: 'var(--ink-2)' }}>{f.example}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </td>
+                  </tr>
+                )}
+              </Fragment>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
       <div className="row" style={{ alignItems: 'stretch' }}>
         <div className="card" style={{ flex: 2 }}>
-          <h3>1 · Upload the export</h3>
+          <h3>2 · Upload the filled files</h3>
           <input type="file" multiple accept=".csv,text/csv"
             onChange={e => { setFiles(Array.from(e.target.files ?? [])); setReport(null) }} />
           {picked.length > 0 && (
@@ -72,17 +142,6 @@ export default function MigrationPage() {
               {busy === 'apply' ? 'Applying…' : 'Apply migration'}
             </button>
           </div>
-        </div>
-
-        <div className="card" style={{ flex: 1 }}>
-          <h3>Expected files</h3>
-          <p className="muted-text" style={{ marginTop: 0 }}>Load order. All optional — send only what you have.</p>
-          {spec.map(s => (
-            <div key={s.file} style={{ fontSize: 13, padding: '2px 0' }}>
-              <code>{s.file}</code>
-              <span className="muted-text"> · {s.columns.join(', ')}</span>
-            </div>
-          ))}
         </div>
       </div>
 
