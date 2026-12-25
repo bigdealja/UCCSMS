@@ -21,7 +21,7 @@ export default function ApplyPage() {
       <header className="portal-head">
         <div className="portal-brand">
           <span className="logo">
-            <img src="/ucc-logo.png" alt="University of the Commonwealth Caribbean" />
+            <img src={`${import.meta.env.BASE_URL}ucc-logo.png`} alt="University of the Commonwealth Caribbean" />
           </span>
           <div>
             <strong>Online Admissions</strong>

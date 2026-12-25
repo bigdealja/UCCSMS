@@ -5,6 +5,7 @@ obj/
 # Node
 node_modules/
 dist/
+dist-demo/
 # Secrets & local config
 deploy/.env
 deploy/secrets/

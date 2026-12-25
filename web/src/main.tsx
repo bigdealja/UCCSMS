@@ -1,7 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import ReactDOM from 'react-dom/client'
-import { BrowserRouter, Routes, Route, NavLink } from 'react-router-dom'
+import { BrowserRouter, HashRouter, Routes, Route, NavLink } from 'react-router-dom'
 import { api } from './api'
+import { installDemoMock } from './demo/installMock'
+import { ErrorBoundary, DemoBadge } from './demo/DemoChrome'
 import StudentsPage from './pages/StudentsPage'
 import AdmissionsPage from './pages/AdmissionsPage'
 import DashboardPage from './pages/DashboardPage'
@@ -176,7 +178,7 @@ function Shell() {
     <div className={'app' + (collapsed ? ' sidebar-hidden' : '')}>
       <aside className="sidebar">
         <div className="sidebar-brand">
-          <img className="crest" src="/ucc-logo.png" alt="University of the Commonwealth Caribbean" />
+          <img className="crest" src={`${import.meta.env.BASE_URL}ucc-logo.png`} alt="University of the Commonwealth Caribbean" />
         </div>
         <div className="profile">
           <span className="avatar">{initials}</span>
@@ -242,6 +244,17 @@ function Root() {
   )
 }
 
+// Demo mode (VITE_DEMO=1): no backend — patch fetch with sample data and use hash
+// routing so the SPA works as a static, self-contained web page.
+const DEMO = import.meta.env.VITE_DEMO === '1'
+if (DEMO) installDemoMock()
+const Router = DEMO ? HashRouter : BrowserRouter
+
 ReactDOM.createRoot(document.getElementById('root')!).render(
-  <React.StrictMode><BrowserRouter><Root /></BrowserRouter></React.StrictMode>
+  <React.StrictMode>
+    <Router>
+      <ErrorBoundary><Root /></ErrorBoundary>
+      {DEMO && <DemoBadge />}
+    </Router>
+  </React.StrictMode>
 )
