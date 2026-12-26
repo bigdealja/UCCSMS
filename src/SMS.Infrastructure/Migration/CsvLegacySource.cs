@@ -40,7 +40,9 @@ public class CsvLegacySource : ILegacySource
         var headers = Split(lines[0]).Select(h => h.Trim().ToLowerInvariant()).ToArray();
         for (int i = 1; i < lines.Length; i++)
         {
-            if (string.IsNullOrWhiteSpace(lines[i])) continue;
+            // Skip blanks and comment lines (templates ship a '#'-prefixed example row that must
+            // not import until the user removes the '#').
+            if (string.IsNullOrWhiteSpace(lines[i]) || lines[i].TrimStart().StartsWith("#")) continue;
             var cells = Split(lines[i]);
             var f = new Dictionary<string, string>();
             for (int j = 0; j < headers.Length && j < cells.Count; j++) f[headers[j]] = cells[j];

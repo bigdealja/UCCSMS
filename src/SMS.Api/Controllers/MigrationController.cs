@@ -137,15 +137,16 @@ public class MigrationController : ControllerBase
             fields = s.Fields.Select(f => new { name = f.Name, hint = f.Hint, example = f.Example }),
         }));
 
-    /// <summary>Download a single blank CSV template (header row only — safe to upload as-is: it imports
-    /// zero rows). Fill it in a spreadsheet, then upload via "Run".</summary>
+    /// <summary>Download a single CSV template: the header row plus one commented-out example row
+    /// (prefixed with '#', so it imports nothing until the user removes the '#'). Safe to upload as-is —
+    /// it imports zero rows. Fill it in a spreadsheet, then upload via "Run".</summary>
     [HttpGet("templates/{file}"), HasPermission("migration.run")]
     public ActionResult DownloadTemplate(string file)
     {
         var name = Path.GetFileName(file).Trim().ToLowerInvariant();
         var spec = Spec.FirstOrDefault(s => s.File == name);
         if (spec is null) return NotFound($"Unknown template '{file}'. Known: {string.Join(", ", Known.OrderBy(x => x))}.");
-        return File(System.Text.Encoding.UTF8.GetBytes(HeaderRow(spec)), "text/csv", name);
+        return File(System.Text.Encoding.UTF8.GetBytes(TemplateCsv(spec)), "text/csv", name);
     }
 
     /// <summary>Download every blank CSV template plus a README of the columns, as a single zip.</summary>
@@ -159,7 +160,7 @@ public class MigrationController : ControllerBase
             {
                 var entry = zip.CreateEntry(s.File, System.IO.Compression.CompressionLevel.Optimal);
                 using var w = new StreamWriter(entry.Open(), new System.Text.UTF8Encoding(false));
-                w.Write(HeaderRow(s));
+                w.Write(TemplateCsv(s));
             }
             var readme = zip.CreateEntry("README.txt", System.IO.Compression.CompressionLevel.Optimal);
             using var rw = new StreamWriter(readme.Open(), new System.Text.UTF8Encoding(false));
@@ -168,7 +169,15 @@ public class MigrationController : ControllerBase
         return File(ms.ToArray(), "application/zip", "uccsms-import-templates.zip");
     }
 
-    static string HeaderRow(FileSpec s) => string.Join(",", s.Fields.Select(f => CsvCell(f.Name))) + "\r\n";
+    // A template = header row + one example row, commented out with a leading '#'. The importer skips
+    // '#' lines, so the file imports nothing until the user removes the '#' (or replaces it with their
+    // own rows). This shows the exact format for every column while staying safe to upload as-is.
+    static string TemplateCsv(FileSpec s)
+    {
+        var header = string.Join(",", s.Fields.Select(f => CsvCell(f.Name)));
+        var example = "#" + string.Join(",", s.Fields.Select(f => CsvCell(f.Example)));
+        return header + "\r\n" + example + "\r\n";
+    }
     static string CsvCell(string v) =>
         v.Contains(',') || v.Contains('"') || v.Contains('\n') ? "\"" + v.Replace("\"", "\"\"") + "\"" : v;
     static string BuildReadme()
@@ -176,6 +185,11 @@ public class MigrationController : ControllerBase
         var sb = new System.Text.StringBuilder();
         sb.AppendLine("UCCSMS — bulk import templates");
         sb.AppendLine("==============================");
+        sb.AppendLine();
+        sb.AppendLine("Each template has the header row plus one EXAMPLE row that starts with '#'.");
+        sb.AppendLine("Lines starting with '#' are ignored on import, so a template is safe to upload");
+        sb.AppendLine("as-is (it imports zero rows). To use the example, remove the leading '#' and edit");
+        sb.AppendLine("the values; or add your own rows beneath the header and delete the example line.");
         sb.AppendLine();
         sb.AppendLine("Fill each CSV in a spreadsheet (keep the header row exactly as given), then upload");
         sb.AppendLine("the files together on the Data Import page. Run a dry run first to preview the");

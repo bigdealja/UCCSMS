@@ -13,10 +13,13 @@ function triggerDownload(blob: Blob, filename: string) {
   a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove()
   setTimeout(() => URL.revokeObjectURL(url), 1500)
 }
-// Build a blank template (header row only) on the client, so it works offline and in the demo.
+// Build a template on the client (so it works offline and in the demo): the header row plus one
+// example row commented out with a leading '#'. The importer skips '#' lines, so it's safe to upload
+// as-is; remove the '#' to use the example, or add your own rows beneath.
 function downloadTemplate(row: SpecRow) {
-  const header = row.fields.map(f => csvCell(f.name)).join(',') + '\r\n'
-  triggerDownload(new Blob([header], { type: 'text/csv;charset=utf-8' }), row.file)
+  const header = row.fields.map(f => csvCell(f.name)).join(',')
+  const example = '#' + row.fields.map(f => csvCell(f.example)).join(',')
+  triggerDownload(new Blob([header + '\r\n' + example + '\r\n'], { type: 'text/csv;charset=utf-8' }), row.file)
 }
 
 export default function MigrationPage() {
@@ -64,9 +67,10 @@ export default function MigrationPage() {
       <div className="card">
         <h3>1 · Download the CSV templates</h3>
         <p className="muted-text" style={{ marginTop: 0 }}>
-          Each template has the exact header row the importer expects. Fill in your data below the headers,
-          save as CSV, and upload in step&nbsp;2. Templates are optional per entity — only prepare what you have.
-          Load order matters: later files reference codes from earlier ones.
+          Each template has the exact header row plus one <b>example row</b> starting with <code>#</code>.
+          Lines starting with <code>#</code> are ignored, so a template is safe to upload as-is — remove the
+          <code>#</code> to use the example, or add your own rows beneath. Save as CSV and upload in step&nbsp;2.
+          Templates are optional per entity; load order matters (later files reference codes from earlier ones).
         </p>
         <div style={{ marginBottom: 12 }}>
           <a href="/api/migration/templates.zip">

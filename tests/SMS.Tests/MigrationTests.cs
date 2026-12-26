@@ -212,4 +212,37 @@ public class MigrationTests
         }
         finally { Directory.Delete(dir, recursive: true); }
     }
+
+    [Fact]
+    public void Csv_source_skips_blank_and_commented_lines()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "tmpl-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        try
+        {
+            // Header + a commented '#' example row (as shipped templates carry) + a real row + a blank line.
+            File.WriteAllText(Path.Combine(dir, "campuses.csv"),
+                "code,name\r\n#MAIN,Main Campus (example)\r\nMONA,Mona Campus\r\n\r\n");
+            var campuses = new CsvLegacySource(dir).Campuses();
+            Assert.Single(campuses);                       // the commented example is skipped
+            Assert.Equal("MONA", campuses[0].Code);
+        }
+        finally { Directory.Delete(dir, recursive: true); }
+    }
+
+    [Fact]
+    public void A_shipped_template_uploaded_as_is_imports_nothing()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "tmpl-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        try
+        {
+            // Header + only the commented example row -> zero records (safe to upload unchanged).
+            File.WriteAllText(Path.Combine(dir, "students.csv"),
+                "studentnumber,firstname,lastname,email,dateofbirth,status,programmecode\r\n" +
+                "#20260001,Ada,Lovelace,ada.lovelace@stu.ucc.edu.jm,2004-05-12,Active,BSC-CS\r\n");
+            Assert.Empty(new CsvLegacySource(dir).Students());
+        }
+        finally { Directory.Delete(dir, recursive: true); }
+    }
 }
